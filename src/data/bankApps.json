@@ -1,0 +1,200 @@
+[
+ {
+  "appId": "icb",
+  "appName": "VietinBank iPay",
+  "bankBin": "970415",
+  "autofill": true
+ },
+ {
+  "appId": "bidv",
+  "appName": "BIDV SmartBanking",
+  "bankBin": "970418",
+  "autofill": true
+ },
+ {
+  "appId": "acb",
+  "appName": "ACB ONE",
+  "bankBin": "970416",
+  "autofill": true
+ },
+ {
+  "appId": "ocb",
+  "appName": "OCB OMNI",
+  "bankBin": "970448",
+  "autofill": true
+ },
+ {
+  "appId": "mb",
+  "appName": "MB Bank",
+  "bankBin": "970422",
+  "autofill": true
+ },
+ {
+  "appId": "vcb",
+  "appName": "VCB Digibank",
+  "bankBin": "970436",
+  "autofill": false
+ },
+ {
+  "appId": "tcb",
+  "appName": "Techcombank Mobile",
+  "bankBin": "970407",
+  "autofill": false
+ },
+ {
+  "appId": "vpb",
+  "appName": "VPBank NEO",
+  "bankBin": "970432",
+  "autofill": false
+ },
+ {
+  "appId": "vib-2",
+  "appName": "MyVIB",
+  "bankBin": "970441",
+  "autofill": false
+ },
+ {
+  "appId": "shb",
+  "appName": "SHB SAHA",
+  "bankBin": "970443",
+  "autofill": false
+ },
+ {
+  "appId": "lpb",
+  "appName": "LPBank",
+  "bankBin": null,
+  "autofill": false
+ },
+ {
+  "appId": "seab",
+  "appName": "SeAMobile",
+  "bankBin": "970440",
+  "autofill": false
+ },
+ {
+  "appId": "scb",
+  "appName": "SCB Mobile Banking",
+  "bankBin": "970429",
+  "autofill": false
+ },
+ {
+  "appId": "cake",
+  "appName": "CAKE - Digital Banking",
+  "bankBin": "546034",
+  "autofill": false
+ },
+ {
+  "appId": "hdb",
+  "appName": "HDBank",
+  "bankBin": "970437",
+  "autofill": false
+ },
+ {
+  "appId": "vba",
+  "appName": "Agribank Plus",
+  "bankBin": "970405",
+  "autofill": false
+ },
+ {
+  "appId": "tpb",
+  "appName": "TPBank Mobile",
+  "bankBin": "970423",
+  "autofill": false
+ },
+ {
+  "appId": "timo",
+  "appName": "Timo Digital Bank by BVBank",
+  "bankBin": "970454",
+  "autofill": false
+ },
+ {
+  "appId": "shbvn",
+  "appName": "Shinhan SOL Vietnam",
+  "bankBin": "970424",
+  "autofill": false
+ },
+ {
+  "appId": "abb",
+  "appName": "ABBank",
+  "bankBin": "970425",
+  "autofill": false
+ },
+ {
+  "appId": "pvcb",
+  "appName": "PVConnect",
+  "bankBin": "970412",
+  "autofill": false
+ },
+ {
+  "appId": "eib",
+  "appName": "Eximbank EDigi",
+  "bankBin": "970431",
+  "autofill": false
+ },
+ {
+  "appId": "wvn",
+  "appName": "Woori WON Vietnam",
+  "bankBin": "970457",
+  "autofill": false
+ },
+ {
+  "appId": "cimb",
+  "appName": "OCTO by CIMB Vietnam",
+  "bankBin": "422589",
+  "autofill": false
+ },
+ {
+  "appId": "ncb",
+  "appName": "NCB iziMobile",
+  "bankBin": "970419",
+  "autofill": false
+ },
+ {
+  "appId": "mbv",
+  "appName": "MBV Bank",
+  "bankBin": "970414",
+  "autofill": false
+ },
+ {
+  "appId": "sgicb",
+  "appName": "SAIGONBANK Smart Banking",
+  "bankBin": "970400",
+  "autofill": false
+ },
+ {
+  "appId": "bvb",
+  "appName": "BAOVIET Smart",
+  "bankBin": "970438",
+  "autofill": false
+ },
+ {
+  "appId": "acb-biz",
+  "appName": "ACB ONE Biz",
+  "bankBin": "970416",
+  "autofill": false
+ },
+ {
+  "appId": "klb",
+  "appName": "KienlongBank Plus",
+  "bankBin": "970452",
+  "autofill": false
+ },
+ {
+  "appId": "pbvn",
+  "appName": "PB engage VN",
+  "bankBin": "970439",
+  "autofill": false
+ },
+ {
+  "appId": "coopbank",
+  "appName": "Co-opBank Mobile Banking",
+  "bankBin": "970446",
+  "autofill": false
+ },
+ {
+  "appId": "vab",
+  "appName": "Vietbank Digital Plus",
+  "bankBin": "970427",
+  "autofill": false
+ }
+]

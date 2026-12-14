@@ -1,0 +1,61 @@
+# WalletScanner
+
+PWA ghi chép chi tiêu cá nhân cho iPhone: **quét VietQR → nhập chi tiêu → mở app ngân hàng → quay lại chốt giao dịch**.
+Dữ liệu chỉ lưu trên máy (IndexedDB), không có server.
+
+Kế hoạch và các quyết định thiết kế: [docs/PLAN.md](docs/PLAN.md).
+
+## Chạy trên máy
+
+```powershell
+npm install
+npm run dev
+```
+
+| Lệnh | Việc |
+|---|---|
+| `npm run dev` | Chạy bản phát triển tại `http://localhost:5173` |
+| `npm test` | Chạy unit test (Vitest) |
+| `npm run lint` | Kiểm tra code (oxlint) |
+| `npm run build` | Type-check và build ra `dist/` |
+
+> Safari trên iPhone chỉ cho dùng camera khi trang chạy HTTPS, nên muốn thử quét bằng điện thoại thì dùng bản đã deploy lên Vercel.
+
+## Deploy: GitHub + Vercel
+
+1. Tạo repo trên GitHub và push mã nguồn lên.
+2. Vào [vercel.com](https://vercel.com) → **Add New › Project** → chọn repo vừa tạo.
+3. Vercel tự nhận ra Vite: Build Command `npm run build`, Output Directory `dist`. Không cần biến môi trường.
+4. Bấm **Deploy**. Từ đó, mỗi lần push lên nhánh chính Vercel tự deploy lại.
+
+## Cài lên iPhone
+
+1. Mở link Vercel bằng **Safari** → nút **Chia sẻ** → **Thêm vào MH chính**.
+2. Mở app từ icon trên màn hình chính → **Cài đặt** → chọn app ngân hàng bạn dùng.
+3. (Tuỳ chọn) Tạo phím tắt "Mở URL" tới `https://<tên-app>.vercel.app/?action=scan` và thêm widget Phím tắt để quét nhanh.
+
+## Chuyển khoản với app ngân hàng
+
+- App có cờ **điền sẵn** (VietinBank, BIDV, ACB, OCB, MB): bấm một nút là mở app ngân hàng với đủ số TK, số tiền, nội dung, qua deeplink `dl.vietqr.io`.
+- App **không điền sẵn** (Techcombank, Vietcombank, VPBank…): WalletScanner tạo ảnh mã VietQR đã gắn số tiền → **Lưu ảnh QR** → **Mở app ngân hàng** → *Quét QR* → chọn ảnh từ thư viện.
+
+Danh sách ngân hàng và app nằm trong `src/data/*.json`, chụp từ API công khai của VietQR (`api.vietqr.io/v2/banks`, `/v2/ios-app-deeplinks`). Khi ngân hàng thay đổi hỗ trợ deeplink, tải lại API và cập nhật hai file này.
+
+## Cấu trúc
+
+```
+src/
+  app/routes.ts          điều hướng giữa các màn hình (state, không dùng router)
+  components/            thành phần dùng chung (header, kiểu nút)
+  features/
+    scan/                quét QR bằng camera hoặc từ ảnh
+    expense/             màn chính, form nhập, dòng giao dịch
+    transfer/            mở app ngân hàng, ảnh QR có số tiền, chốt giao dịch
+    settings/            chọn app ngân hàng, sao lưu
+  lib/
+    vietqr/              đọc/ghi mã VietQR (EMVCo TLV + CRC16), có unit test
+    banks/               danh bạ ngân hàng, dựng deeplink
+    db/                  Dexie (IndexedDB), repository, sao lưu
+    format/              định dạng tiền, ngày
+  data/                  dữ liệu ngân hàng chụp từ VietQR
+```

@@ -1,0 +1,130 @@
+# WalletScanner — Kế hoạch triển khai
+
+PWA ghi chép chi tiêu cá nhân, dùng chính trên iPhone (Safari → "Thêm vào MH chính").
+Luồng chính: **quét VietQR trong app → nhập chi tiêu → mở app ngân hàng để chuyển khoản → quay lại xác nhận**.
+
+## 1. Các quyết định đã chốt ở phiên trước
+
+| Vấn đề | Quyết định | Lý do |
+|---|---|---|
+| Luồng | App chi tiêu → quét → app ngân hàng | App ngân hàng không chia sẻ dữ liệu ra ngoài; iOS không đọc được thông báo app khác |
+| Nền tảng | PWA | Code trên Windows, không cần Mac, không tốn 99 USD/năm, không hết hạn 7 ngày |
+| Dữ liệu | Lưu cục bộ trên máy (IndexedDB) | Dùng một mình, không cần server; có xuất/nhập file sao lưu |
+| Nút quét nhanh | Widget Phím tắt mở `/?action=scan` | PWA không tạo được widget iOS thật |
+
+## 1b. Yêu cầu: app ngân hàng phải hiển thị đúng số tiền — và giới hạn với Techcombank
+
+Danh sách chính thức `api.vietqr.io/v2/ios-app-deeplinks` (kiểm tra 14/12/2026) có cờ `autofill`:
+
+- `autofill = 1` (deeplink điền sẵn số TK, số tiền, nội dung): VietinBank iPay, BIDV SmartBanking, ACB ONE, OCB OMNI, MB Bank.
+- `autofill = 0` (deeplink **chỉ mở app**): **Techcombank Mobile**, VCB Digibank, VPBank NEO, TPBank… và phần lớn ngân hàng còn lại.
+
+Vì vậy với Techcombank, app dùng luồng **"QR có sẵn số tiền"**:
+
+1. App dựng lại chuỗi VietQR từ mã đã quét, gắn số tiền bạn nhập (tag `54`), chuyển mã sang dạng động (`01 = 12`) và tính lại CRC.
+2. Bấm **Lưu ảnh QR** → bảng chia sẻ iOS → *Lưu hình ảnh* vào Ảnh.
+3. Bấm **Mở Techcombank** → trong app chọn *Quét QR* → biểu tượng thư viện ảnh → chọn ảnh vừa lưu.
+4. Techcombank đọc mã chuẩn VietQR nên hiện đúng người nhận, số tiền, nội dung.
+
+Ngân hàng có `autofill = 1` thì mở thẳng bằng deeplink kèm tham số. Ngân hàng mặc định chọn trong Cài đặt.
+
+## 2. Bộ công nghệ đề xuất
+
+| Phần | Dùng | Ghi chú |
+|---|---|---|
+| Khung | Vite + React + TypeScript | Còn chờ bạn xác nhận (xem mục 8) |
+| PWA | `vite-plugin-pwa` | Manifest, icon, service worker để chạy offline |
+| Style | Tailwind CSS v4 (`@tailwindcss/vite`) | Giao diện mobile-first |
+| Quét QR | `qr-scanner` (Nimiq) | Chạy ổn trên Safari iOS, hỗ trợ cả quét từ ảnh |
+| Đọc VietQR | Tự viết parser EMVCo TLV + kiểm CRC16 | ~100 dòng, không cần thư viện |
+| Lưu trữ | Dexie.js (IndexedDB) | Truy vấn theo tháng, danh mục |
+| Biểu đồ | Recharts | Thống kê theo danh mục/tháng |
+| Test | Vitest | Bắt buộc cho parser VietQR và phần tính toán |
+| Tạo ảnh QR | `qrcode` | Sinh ảnh VietQR có số tiền cho luồng Techcombank |
+| Hosting | GitHub (mã nguồn) + Vercel (tự deploy khi push) | Vercel có sẵn HTTPS — bắt buộc để Safari cho dùng camera |
+
+## 3. Cấu trúc thư mục dự kiến
+
+```
+src/
+  features/
+    scan/          # màn hình quét, hook camera
+    expense/       # form nhập, danh sách, chi tiết giao dịch
+    stats/         # thống kê
+    settings/      # danh mục, ngân hàng mặc định, sao lưu
+  lib/
+    vietqr/        # parseVietQr.ts, crc16.ts, buildBankDeeplink.ts (+ *.test.ts)
+    db/            # dexie schema, repository
+    format/        # định dạng tiền VND, ngày
+  data/
+    banks.json     # danh sách ngân hàng (BIN, tên, logo) chụp từ api.vietqr.io, để chạy offline
+  App.tsx, main.tsx
+docs/PLAN.md
+```
+
+## 4. Mô hình dữ liệu
+
+```ts
+type ExpenseStatus = 'pending' | 'confirmed' | 'cancelled';
+
+interface Expense {
+  id: string;
+  amount: number;            // VND, số nguyên
+  categoryId: string;
+  note?: string;
+  status: ExpenseStatus;     // pending = đã mở app ngân hàng nhưng chưa xác nhận chuyển xong
+  payee?: { bankBin: string; accountNo: string; accountName?: string };
+  transferContent?: string;  // nội dung chuyển khoản đọc từ mã (tag 62.08)
+  qrRaw?: string;            // chuỗi QR gốc, giữ để đối chiếu/đọc lại khi parser được nâng cấp
+  createdAt: number;
+  confirmedAt?: number;
+}
+
+interface Category { id: string; name: string; icon: string; color: string; order: number }
+```
+
+Chi tiêu nhập tay (tiền mặt) dùng chung bảng, chỉ không có `payee`, lưu thẳng `confirmed`.
+
+## 5. Luồng chính chi tiết
+
+1. **Quét**: mở camera (`qr-scanner`). Có nút phụ "Chọn ảnh QR" (ảnh chụp màn hình mã) và "Nhập tay".
+2. **Đọc mã** (`parseVietQr`):
+   - Tách TLV, kiểm CRC (tag `63`).
+   - Tag `38` (GUID `A000000727`): sub-tag `01` chứa BIN ngân hàng (`00`) và số tài khoản (`01`).
+   - Tag `54`: số tiền; tag `62` → `08`: nội dung; tag `59`: tên người nhận (nếu có).
+   - Mã không phải VietQR (MoMo, mã cửa hàng…): báo "chưa hỗ trợ", vẫn cho nhập tay.
+3. **Form**: điền sẵn ngân hàng (tra `banks.json`), số TK, số tiền, nội dung; người dùng chọn danh mục, sửa số tiền, ghi chú.
+4. **Lưu + chuyển**: lưu `pending` → copy số TK (và số tiền) vào clipboard → mở deeplink app ngân hàng đã chọn trong Cài đặt.
+5. **Quay lại app**: bắt sự kiện `visibilitychange`; nếu có giao dịch `pending` gần nhất thì hiện hộp "Bạn đã chuyển xong chưa?" → Đã chuyển (`confirmed`) / Huỷ (`cancelled`) / Để sau.
+6. Danh sách có mục "Chờ xác nhận" để chốt các giao dịch bị bỏ lửng.
+
+## 6. Các giai đoạn
+
+| # | Giai đoạn | Kết quả | Ước lượng |
+|---|---|---|---|
+| 0 | Dựng khung | Vite + React + TS + Tailwind + PWA + Dexie + Vitest; deploy HTTPS bản trống để mở thử trên iPhone | 0,5 ngày |
+| 1 | Parser VietQR | `lib/vietqr` + unit test với mã mẫu của vài ngân hàng | 0,5 ngày |
+| 2 | Quét QR | Màn hình quét, quét từ ảnh, xử lý từ chối quyền camera | 0,5 ngày |
+| 3 | Nhập & lưu chi tiêu | Form, danh mục mặc định, danh sách theo ngày | 1 ngày |
+| 4 | Mở app ngân hàng | Deeplink, clipboard, hộp xác nhận khi quay lại, chọn ngân hàng mặc định | 0,5–1 ngày |
+| 5 | Thống kê | Tổng tháng, biểu đồ theo danh mục | 0,5 ngày |
+| 6 | Sao lưu | Xuất/nhập JSON + xuất CSV; gọi `navigator.storage.persist()` | 0,5 ngày |
+| 7 | Quét nhanh | `?action=scan` + hướng dẫn tạo widget Phím tắt | 0,25 ngày |
+
+**MVP dùng được hằng ngày = giai đoạn 0–4.** 5–7 làm tiếp sau khi dùng thử vài ngày.
+
+**Trạng thái (14/12/2026):** xong giai đoạn 0–4, giai đoạn 6 (xuất/nhập JSON; chưa có CSV) và 7. Còn giai đoạn 5 (biểu đồ thống kê): màn chính hiện mới có tổng chi theo tháng. Chưa thử trên iPhone thật.
+
+## 7. Rủi ro cần thử thực tế trên iPhone sớm (ngay sau giai đoạn 0–2)
+
+- **Deeplink từ PWA chế độ toàn màn hình**: có thể mở Safari/trang web thay vì nhảy thẳng app ngân hàng. Cần thử với chính ngân hàng bạn dùng; định dạng link `dl.vietqr.io` và danh sách app hỗ trợ (`api.vietqr.io/v2/ios-app-deeplinks`) cũng phải kiểm chứng lại lúc làm. Phương án dự phòng: dùng URL scheme riêng của app ngân hàng, hoặc chỉ copy clipboard rồi người dùng tự mở app.
+- **Quyền camera trong PWA standalone**: iOS có thể hỏi lại quyền ở mỗi lần mở; cần xem trải nghiệm có chấp nhận được không.
+- **iOS xoá dữ liệu PWA** khi lâu không mở hoặc xoá dữ liệu Safari → nhắc sao lưu định kỳ.
+- **Mã QR không chuẩn VietQR** (ví điện tử, mã cửa hàng) → fallback nhập tay.
+
+## 8. Cần bạn quyết định trước khi code
+
+1. **Khung giao diện**: React + TypeScript (đề xuất), Vue, hay HTML/JS thuần?
+2. **Hosting**: GitHub Pages (đề xuất, cần repo GitHub) hay Netlify?
+3. **Ngân hàng bạn hay dùng** — để thử deeplink đúng app đó trước.
+4. **Thư mục Flutter `chi_tieu` dựng dở ở phiên trước** (nằm trong thư mục tạm của phiên cũ): xoá đi như bạn đã dặn?
