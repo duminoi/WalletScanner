@@ -36,6 +36,8 @@ export interface Category {
 }
 
 export interface AppSettings {
-  /** appId của app ngân hàng hay dùng, theo danh sách VietQR. */
+  /** appId của app ngân hàng mặc định, theo danh sách VietQR. Luôn nằm trong `enabledBankAppIds`. */
   bankAppId: string
+  /** Các app ngân hàng người dùng đang dùng (bật công tắc); được chọn ở màn chuyển khoản. */
+  enabledBankAppIds: string[]
 }

@@ -41,7 +41,7 @@ Cơ chế nằm ở `src/app/useAppUpdate.ts`. Cần vì iOS giữ PWA trong b�
 ## Cài lên iPhone
 
 1. Mở link Vercel bằng **Safari** → nút **Chia sẻ** → **Thêm vào MH chính**.
-2. Mở app từ icon trên màn hình chính → **Cài đặt** → chọn app ngân hàng bạn dùng.
+2. Mở app từ icon trên màn hình chính → **Cài đặt** → **App ngân hàng**: bật công tắc các app bạn có và chọn một app mặc định. Khi chuyển khoản, màn chuyển khoản cho chọn nhanh giữa các app đang bật.
 3. (Tuỳ chọn) Tạo phím tắt "Mở URL" tới `https://<tên-app>.vercel.app/?action=scan` và thêm widget Phím tắt để quét nhanh.
 
 ## Chuyển khoản với app ngân hàng
@@ -64,12 +64,15 @@ src/
     expense/             trang chủ, lịch sử, form nhập, dòng giao dịch
     reports/             báo cáo tháng: tổng quan, lịch chi tiêu, chi theo danh mục
     transfer/            mở app ngân hàng, ảnh QR có số tiền, chốt giao dịch
-    settings/            chọn app ngân hàng, sao lưu
+    categories/          thêm, sửa, xoá, sắp xếp danh mục chi tiêu
+    settings/            app ngân hàng đang dùng (tìm kiếm, bật/tắt, mặc định), sao lưu
   lib/
     vietqr/              đọc/ghi mã VietQR (EMVCo TLV + CRC16), có unit test
-    banks/               danh bạ ngân hàng, dựng deeplink
+    amount/              bàn phím số tiền và gợi ý nghìn/triệu, có unit test
+    banks/               danh bạ ngân hàng, tìm kiếm, app đang bật, dựng deeplink
+    categories/          kiểm tra tên và thứ tự danh mục, có unit test
     db/                  Dexie (IndexedDB), repository, sao lưu
-    format/              định dạng tiền, ngày
+    format/              định dạng tiền, ngày, chuẩn hoá chữ để tìm không dấu
     reports/             tính số liệu báo cáo, có unit test
   data/                  dữ liệu ngân hàng chụp từ VietQR
 ```

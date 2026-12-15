@@ -12,4 +12,23 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'other', name: 'Khác', icon: '📦', color: '#64748b', order: 99 },
 ]
 
+/** Danh mục "Khác": không xoá được, vì khoản chi của danh mục bị xoá sẽ chuyển về đây. */
 export const FALLBACK_CATEGORY_ID = 'other'
+
+/** Bảng màu cho danh mục người dùng tự tạo: màu của danh mục sẵn có cộng thêm vài màu. */
+export const CATEGORY_COLOR_CHOICES = [
+  ...DEFAULT_CATEGORIES.map((category) => category.color),
+  '#ef4444',
+  '#84cc16',
+  '#6366f1',
+  '#78716c',
+]
+
+/** Emoji gợi ý khi tạo danh mục; chia nhóm ăn uống, đi lại, nhà cửa, cá nhân, khác. */
+export const CATEGORY_ICON_CHOICES = [
+  '🍜', '☕', '🍺', '🛒', '🍰', '🍱',
+  '🛵', '🚗', '⛽', '🚌', '✈️', '🅿️',
+  '🏠', '💡', '📱', '🧾', '🛠️', '🐶',
+  '👕', '💄', '💊', '🏋️', '📚', '🎮',
+  '🎬', '🎁', '👶', '❤️', '💼', '📦',
+]

@@ -8,11 +8,12 @@ import {
   primaryButton,
   secondaryButton,
 } from '../../components/buttonStyles'
+import { BankLogo } from '../../components/BankLogo'
 import { Icon } from '../../components/Icon'
 import { Overline } from '../../components/Overline'
 import { ScreenHeader } from '../../components/ScreenHeader'
 import { buildAutofillLink, buildOpenAppLink } from '../../lib/banks/bankDeeplink'
-import { findBankApp, findBankByBin, type BankApp } from '../../lib/banks/bankDirectory'
+import { bankAppMonogram, findBankApp, findBankByBin, type BankApp } from '../../lib/banks/bankDirectory'
 import { getExpense, setExpenseStatus } from '../../lib/db/expenseRepository'
 import { getSettings } from '../../lib/db/settingsRepository'
 import type { Expense, ExpenseStatus } from '../../lib/db/types'
@@ -30,7 +31,10 @@ interface TransferScreenProps {
 export function TransferScreen({ expenseId, navigate }: TransferScreenProps) {
   const expense = useLiveQuery(() => getExpense(expenseId), [expenseId])
   const settings = useLiveQuery(getSettings, [])
-  const bankApp = settings ? findBankApp(settings.bankAppId) : undefined
+  // Chỉ lưu lựa chọn cho lần chuyển này; lần sau vẫn bắt đầu từ app mặc định.
+  const [chosenAppId, setChosenAppId] = useState<string>()
+  const enabledApps = (settings?.enabledBankAppIds ?? []).map(findBankApp).filter((app) => app !== undefined)
+  const bankApp = findBankApp(chosenAppId ?? settings?.bankAppId ?? '')
 
   async function finish(status: ExpenseStatus | 'later') {
     if (status !== 'later') await setExpenseStatus(expenseId, status)
@@ -55,6 +59,10 @@ export function TransferScreen({ expenseId, navigate }: TransferScreenProps) {
         </div>
 
         {expense.payee && <PayeeCard payee={expense.payee} />}
+
+        {enabledApps.length > 1 && (
+          <BankAppChooser apps={enabledApps} selectedAppId={bankApp.appId} onSelect={setChosenAppId} />
+        )}
 
         {bankApp.autofill ? (
           <AutofillCard expense={expense} bankApp={bankApp} />
@@ -86,6 +94,49 @@ export function TransferScreen({ expenseId, navigate }: TransferScreenProps) {
       </div>
     </div>
   )
+}
+
+interface BankAppChooserProps {
+  apps: BankApp[]
+  selectedAppId: string
+  onSelect: (appId: string) => void
+}
+
+/** Chọn app ngân hàng để chuyển trong số app đang bật ở Cài đặt; app mặc định được chọn sẵn. */
+function BankAppChooser({ apps, selectedAppId, onSelect }: BankAppChooserProps) {
+  return (
+    <section className="space-y-2">
+      <Overline>Chuyển bằng</Overline>
+      <div role="radiogroup" aria-label="App ngân hàng để chuyển" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+        {apps.map((app) => {
+          const isSelected = app.appId === selectedAppId
+          return (
+            <button
+              key={app.appId}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              onClick={() => onSelect(app.appId)}
+              className={`flex h-13 shrink-0 items-center gap-2 rounded-control pr-3.5 pl-2 text-[15px] ${
+                isSelected
+                  ? 'border-[1.5px] border-brand-600 bg-brand-50 font-semibold text-brand-800'
+                  : 'border border-slate-200 bg-white font-medium text-slate-700'
+              }`}
+            >
+              <BankLogo bankBin={app.bankBin} monogram={bankAppMonogram(app)} />
+              {bankShortName(app)}
+              {isSelected && <Icon name="check" className="size-4 text-brand-700" />}
+            </button>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+/** Tên ngắn để vừa ô chọn, ví dụ "Techcombank" thay cho "Techcombank Mobile". */
+function bankShortName(app: BankApp): string {
+  return (app.bankBin && findBankByBin(app.bankBin)?.shortName) || app.appName
 }
 
 /** App ngân hàng nhận được số tiền qua deeplink: một chạm là xong. */

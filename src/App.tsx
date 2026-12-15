@@ -8,6 +8,8 @@ import { HistoryScreen } from './features/expense/HistoryScreen'
 import { HomeScreen } from './features/expense/HomeScreen'
 import { ReportsScreen } from './features/reports/ReportsScreen'
 import { ScanScreen } from './features/scan/ScanScreen'
+import { CategoriesScreen } from './features/categories/CategoriesScreen'
+import { BankAppsScreen } from './features/settings/BankAppsScreen'
 import { SettingsScreen } from './features/settings/SettingsScreen'
 import { TransferScreen } from './features/transfer/TransferScreen'
 
@@ -55,6 +57,10 @@ function CurrentScreen({ route, navigate }: { route: Route; navigate: (route: Ro
     case 'transfer':
       return <TransferScreen expenseId={route.expenseId} navigate={navigate} />
     case 'settings':
-      return <SettingsScreen />
+      return <SettingsScreen navigate={navigate} />
+    case 'bank-apps':
+      return <BankAppsScreen navigate={navigate} />
+    case 'categories':
+      return <CategoriesScreen navigate={navigate} />
   }
 }

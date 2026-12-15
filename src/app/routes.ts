@@ -20,6 +20,8 @@ export type Route =
   | { name: 'expense-form'; draft: ExpenseDraft }
   | { name: 'transfer'; expenseId: string }
   | { name: 'settings' }
+  | { name: 'bank-apps' }
+  | { name: 'categories' }
 
 export type Navigate = (route: Route) => void
 

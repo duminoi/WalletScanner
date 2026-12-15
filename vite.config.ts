@@ -13,7 +13,8 @@ export default defineConfig({
     VitePWA({
       // Bản mới được cài ngầm rồi kích hoạt ngay; thời điểm tải lại trang do src/app/useAppUpdate.ts quyết định.
       registerType: 'autoUpdate',
-      includeAssets: ['icons/apple-touch-icon.png'],
+      // Logo ngân hàng được lưu sẵn cùng app để màn chọn ngân hàng và thẻ người nhận vẫn hiện logo khi offline.
+      includeAssets: ['icons/apple-touch-icon.png', 'bank-logos/*.webp'],
       manifest: {
         name: 'WalletScanner – Sổ chi tiêu',
         short_name: 'WalletScanner',

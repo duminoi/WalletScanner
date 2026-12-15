@@ -65,6 +65,9 @@ src/
   data/
     banks.json     # danh sách ngân hàng (BIN, tên, logo) chụp từ api.vietqr.io, để chạy offline
   App.tsx, main.tsx
+public/
+  bank-logos/      # logo tròn <BIN>.webp (128px) lấy từ cdn.vietqr.io/bank-assets/round/<BIN>.png,
+                   # service worker lưu sẵn để hiện khi offline; ngân hàng không có logo thì hiện mã viết tắt
 docs/PLAN.md
 ```
 
@@ -120,6 +123,11 @@ Chi tiêu nhập tay (tiền mặt) dùng chung bảng, chỉ không có `payee`
 **MVP dùng được hằng ngày = giai đoạn 0–4.** 5–7 làm tiếp sau khi dùng thử vài ngày.
 
 **Trạng thái (15/12/2026):** xong giai đoạn 0–5 và 7, giai đoạn 6 mới có xuất/nhập JSON (chưa có CSV). Giai đoạn 5: màn Báo cáo có Tổng quan (số khoản, trung bình/ngày, ngày chi nhiều nhất, chi theo danh mục, so với tháng trước) và Lịch (tô đậm nhạt theo số tiền mỗi ngày). App có thanh menu dưới: Trang chủ, Lịch sử, Quét QR, Báo cáo, Cài đặt. Chưa thử trên iPhone thật.
+
+**Bổ sung (15/12/2026):**
+- Màn nhập dùng bàn phím số riêng của app (phím `000`, xoá lùi) kèm hàng gợi ý: gõ `5` thì gợi ý 5k, 50k, 500k, 5tr; chưa gõ gì thì gợi ý 20k–200k. Bàn phím mở sẵn khi chưa có số tiền, đóng khi chạm vào ô ghi chú.
+- Danh mục do người dùng cấu hình: thêm (cả ngay trong màn nhập), sửa tên/biểu tượng/màu, đổi thứ tự, xoá. Xoá danh mục thì các khoản chi của nó chuyển sang "Khác"; "Khác" không xoá được.
+- Cài đặt → App ngân hàng là màn riêng: ô tìm kiếm không dấu, nhóm "Đang dùng" (công tắc bật/tắt, đặt mặc định) và nhóm "Ngân hàng khác". Luôn còn ít nhất một app bật. Màn chuyển khoản cho chọn app trong số app đang bật cho riêng lần chuyển đó.
 
 ## 7. Rủi ro cần thử thực tế trên iPhone sớm (ngay sau giai đoạn 0–2)
 

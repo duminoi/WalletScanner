@@ -1,3 +1,4 @@
+import { BankLogo } from '../../components/BankLogo'
 import { card } from '../../components/buttonStyles'
 import { Icon } from '../../components/Icon'
 import { findBankByBin } from '../../lib/banks/bankDirectory'
@@ -13,10 +14,7 @@ export function PayeeCard({ payee }: { payee: Payee }) {
 
   return (
     <div className={`flex items-center gap-3 p-3.5 ${card}`}>
-      {/* Dùng mã ngân hàng thay cho logo tải từ mạng để vẫn hiện đúng khi offline. */}
-      <div className="flex size-12 shrink-0 items-center justify-center rounded-control bg-slate-100 text-[13px] font-bold text-slate-700">
-        {bank?.code ?? '🏦'}
-      </div>
+      <BankLogo bankBin={payee.bankBin} monogram={bank?.code ?? '🏦'} size="md" />
       <div className="min-w-0 flex-1">
         <div className="truncate text-[15px] font-semibold">{payee.accountName ?? 'Người nhận'}</div>
         <div className="truncate text-[13px] text-slate-500">

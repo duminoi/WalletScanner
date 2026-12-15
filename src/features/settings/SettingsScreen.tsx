@@ -1,18 +1,22 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState, type ChangeEvent } from 'react'
+import { useState, type ChangeEvent, type ReactNode } from 'react'
+import type { Navigate } from '../../app/routes'
+import { BankLogo } from '../../components/BankLogo'
 import { card, compactSecondaryButton } from '../../components/buttonStyles'
 import { Icon } from '../../components/Icon'
 import { Overline } from '../../components/Overline'
 import { PageHeader } from '../../components/PageHeader'
-import { bankApps, findBankByBin, type BankApp } from '../../lib/banks/bankDirectory'
+import { bankAppMonogram, findBankApp, type BankApp } from '../../lib/banks/bankDirectory'
 import { exportBackup, importBackup } from '../../lib/db/backup'
-import { getSettings, updateSetting } from '../../lib/db/settingsRepository'
+import { db } from '../../lib/db/db'
+import { getSettings } from '../../lib/db/settingsRepository'
 import { useCopyToClipboard } from '../../components/useCopyToClipboard'
 
-export function SettingsScreen() {
+export function SettingsScreen({ navigate }: { navigate: Navigate }) {
   const settings = useLiveQuery(getSettings, [])
+  const categoryCount = useLiveQuery(() => db.categories.count(), [])
   const [backupMessage, setBackupMessage] = useState<string>()
-  const selectedApp = bankApps.find((app) => app.appId === settings?.bankAppId)
+  const defaultApp = settings ? findBankApp(settings.bankAppId) : undefined
 
   async function handleExport() {
     const blob = await exportBackup()
@@ -48,19 +52,31 @@ export function SettingsScreen() {
 
       <main className="space-y-5 px-4 pt-2">
         <section className="space-y-2">
-          <Overline>App ngân hàng dùng để chuyển khoản</Overline>
-          <BankAppPicker
-            selectedAppId={settings?.bankAppId}
-            onSelect={(appId) => updateSetting('bankAppId', appId)}
-          />
-          {selectedApp && (
-            <p className="flex gap-2 px-1 text-[13px] leading-snug text-slate-500">
-              <Icon name="info" className="mt-0.5 size-3.5" />
-              {selectedApp.autofill
-                ? `${selectedApp.appName} nhận số tiền qua link: bấm một lần là mở app với đầy đủ thông tin.`
-                : `${selectedApp.appName} chưa nhận số tiền qua link. WalletScanner tạo ảnh mã QR có sẵn số tiền để bạn chuyển bằng app ngân hàng.`}
-            </p>
-          )}
+          <Overline>Chuyển khoản & danh mục</Overline>
+          <ul className={`divide-y divide-slate-100 overflow-hidden ${card}`}>
+            <SettingsLinkRow
+              icon={
+                defaultApp ? (
+                  <BankLogo bankBin={defaultApp.bankBin} monogram={bankAppMonogram(defaultApp)} />
+                ) : (
+                  <Icon name="landmark" className="size-9 p-1.5 text-slate-600" />
+                )
+              }
+              title="App ngân hàng"
+              value={bankAppsSummary(defaultApp, settings?.enabledBankAppIds.length ?? 0)}
+              onClick={() => navigate({ name: 'bank-apps' })}
+            />
+            <SettingsLinkRow
+              icon={
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-brand-50 text-brand-700">
+                  <Icon name="tag" className="size-4.5" />
+                </span>
+              }
+              title="Danh mục chi tiêu"
+              value={categoryCount === undefined ? '' : `${categoryCount} danh mục · thêm, sửa, sắp xếp`}
+              onClick={() => navigate({ name: 'categories' })}
+            />
+          </ul>
         </section>
 
         <section className="space-y-2">
@@ -99,84 +115,25 @@ export function SettingsScreen() {
   )
 }
 
-/** App hiện sẵn trong danh sách rút gọn: các app phổ biến, theo thứ tự này. */
-const FEATURED_APP_IDS = ['tcb', 'mb', 'icb', 'vcb']
-
-interface BankAppPickerProps {
-  selectedAppId: string | undefined
-  onSelect: (appId: string) => void
+interface SettingsLinkRowProps {
+  icon: ReactNode
+  title: string
+  value: string
+  onClick: () => void
 }
 
-/** Danh sách chọn app ngân hàng: mặc định chỉ hiện vài app phổ biến (và app đang chọn). */
-function BankAppPicker({ selectedAppId, onSelect }: BankAppPickerProps) {
-  const [showAll, setShowAll] = useState(false)
-  const visibleApps = showAll
-    ? bankApps
-    : bankApps
-        .filter((app) => FEATURED_APP_IDS.includes(app.appId) || app.appId === selectedAppId)
-        .sort((a, b) => featuredRank(a.appId) - featuredRank(b.appId))
-
-  return (
-    <div className={`overflow-hidden ${card}`} role="radiogroup" aria-label="App ngân hàng">
-      <ul className="divide-y divide-slate-100">
-        {visibleApps.map((app) => (
-          <BankAppOption
-            key={app.appId}
-            app={app}
-            isSelected={app.appId === selectedAppId}
-            onSelect={() => onSelect(app.appId)}
-          />
-        ))}
-      </ul>
-      {!showAll && (
-        <button
-          type="button"
-          onClick={() => setShowAll(true)}
-          className="flex w-full items-center justify-between border-t border-slate-100 px-3.5 py-3 text-[15px] font-semibold text-brand-700"
-        >
-          Xem tất cả {bankApps.length} app ngân hàng
-          <Icon name="chevron-right" className="size-4.5" />
-        </button>
-      )}
-    </div>
-  )
-}
-
-/** App ngoài danh sách nổi bật (app đang chọn) xếp cuối. */
-function featuredRank(appId: string): number {
-  const index = FEATURED_APP_IDS.indexOf(appId)
-  return index === -1 ? FEATURED_APP_IDS.length : index
-}
-
-function BankAppOption({ app, isSelected, onSelect }: { app: BankApp; isSelected: boolean; onSelect: () => void }) {
-  // Mã ngân hàng (TCB, MB...) thay cho logo tải từ mạng để vẫn hiện đúng khi offline.
-  const monogram = (app.bankBin && findBankByBin(app.bankBin)?.code) || app.appId.toUpperCase()
-
+/** Dòng dẫn sang màn cài đặt con: biểu tượng, tên mục, giá trị hiện tại và mũi tên. */
+function SettingsLinkRow({ icon, title, value, onClick }: SettingsLinkRowProps) {
   return (
     <li>
-      <label className={`flex cursor-pointer items-center gap-3 px-3.5 py-2.5 ${isSelected ? 'bg-brand-50' : ''}`}>
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-slate-100 text-[11px] font-bold text-slate-700">
-          {monogram.slice(0, 4)}
-        </span>
+      <button type="button" onClick={onClick} className="flex w-full items-center gap-3 px-3.5 py-3 text-left active:bg-slate-50">
+        {icon}
         <span className="min-w-0 flex-1">
-          <span className={`block truncate text-[15px] ${isSelected ? 'font-semibold' : 'font-medium'}`}>
-            {app.appName}
-          </span>
-          <span
-            className={`flex items-center gap-1 text-xs font-medium ${app.autofill ? 'text-brand-700' : 'text-slate-500'}`}
-          >
-            <Icon name={app.autofill ? 'zap' : 'qr-code'} className="size-3" />
-            {app.autofill ? 'Điền sẵn số tiền' : 'Ảnh QR có số tiền'}
-          </span>
+          <span className="block text-[15px] font-medium">{title}</span>
+          <span className="block truncate text-[13px] text-slate-500">{value}</span>
         </span>
-        <input
-          type="radio"
-          name="bank-app"
-          checked={isSelected}
-          onChange={onSelect}
-          className="size-5.5 shrink-0 accent-brand-700"
-        />
-      </label>
+        <Icon name="chevron-right" className="size-4.5 text-slate-400" />
+      </button>
     </li>
   )
 }
@@ -197,4 +154,12 @@ function ShortcutUrl({ url }: { url: string }) {
       </span>
     </button>
   )
+}
+
+/** "Techcombank Mobile (mặc định) · 2 app đang dùng" */
+function bankAppsSummary(defaultApp: BankApp | undefined, enabledCount: number): string {
+  if (!defaultApp) return 'Chưa chọn app ngân hàng'
+  return enabledCount > 1
+    ? `${defaultApp.appName} (mặc định) · ${enabledCount} app đang dùng`
+    : `${defaultApp.appName} (mặc định)`
 }
