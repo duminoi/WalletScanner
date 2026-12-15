@@ -30,6 +30,15 @@ describe('validateCategoryName', () => {
   it('cho giữ nguyên tên khi sửa chính danh mục đó', () => {
     expect(validateCategoryName('Cà phê', categories, 'coffee')).toBeUndefined()
   })
+
+  it('cho phép trùng tên giữa hai nhóm Chi tiêu và Thu nhập khác nhau', () => {
+    const mixed: Category[] = [
+      { id: 'other', type: 'expense', name: 'Quà tặng', icon: '🎁', color: '#f97316', order: 1 },
+      { id: 'income-bonus', type: 'income', name: 'Thưởng', icon: '🎁', color: '#f59e0b', order: 1 },
+    ]
+    expect(validateCategoryName('Quà tặng', mixed, undefined, 'income')).toBeUndefined()
+    expect(validateCategoryName('Thưởng', mixed, undefined, 'income')).toBe('Đã có danh mục trùng tên.')
+  })
 })
 
 describe('nextCategoryOrder', () => {

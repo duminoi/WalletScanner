@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import { DEFAULT_CATEGORIES } from './defaultCategories'
+import { DEFAULT_CATEGORIES, DEFAULT_INCOME_CATEGORIES } from './defaultCategories'
 import type { Category, Expense } from './types'
 
 interface SettingRow {
@@ -22,7 +22,7 @@ db.version(1).stores({
 })
 
 db.on('populate', (transaction) => {
-  transaction.table('categories').bulkAdd(DEFAULT_CATEGORIES)
+  transaction.table('categories').bulkAdd([...DEFAULT_CATEGORIES, ...DEFAULT_INCOME_CATEGORIES])
 })
 
 export type { SettingRow }

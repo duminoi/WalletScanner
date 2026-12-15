@@ -1,9 +1,19 @@
-import type { Expense } from '../db/types'
+import { getTransactionType, type Expense } from '../db/types'
 import { dayKey } from '../format/date'
 
-/** Chỉ khoản đã chi mới tính vào báo cáo; khoản chờ xác nhận hoặc đã huỷ thì chưa/không mất tiền. */
+/** Chỉ khoản đã chi (xác nhận) mới tính vào tổng chi; bỏ qua khoản Thu, chờ xác nhận và đã huỷ. */
 export function spentOnly(expenses: Expense[]): Expense[] {
-  return expenses.filter((expense) => expense.status === 'confirmed')
+  return expenses.filter((expense) => expense.status === 'confirmed' && getTransactionType(expense) === 'expense')
+}
+
+/** Chỉ khoản Thu đã xác nhận mới tính vào tổng thu. */
+export function incomeOnly(expenses: Expense[]): Expense[] {
+  return expenses.filter((expense) => expense.status === 'confirmed' && getTransactionType(expense) === 'income')
+}
+
+/** Chênh lệch ròng (Thu − Chi) của tập giao dịch. */
+export function netAmount(expenses: Expense[]): number {
+  return sumAmount(incomeOnly(expenses)) - sumAmount(spentOnly(expenses))
 }
 
 export function sumAmount(expenses: Expense[]): number {

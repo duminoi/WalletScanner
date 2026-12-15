@@ -72,8 +72,8 @@ export function SettingsScreen({ navigate }: { navigate: Navigate }) {
                   <Icon name="tag" className="size-4.5" />
                 </span>
               }
-              title="Danh mục chi tiêu"
-              value={categoryCount === undefined ? '' : `${categoryCount} danh mục · thêm, sửa, sắp xếp`}
+              title="Danh mục"
+              value={categoryCount === undefined ? '' : `${categoryCount} danh mục · thu chi, sắp xếp`}
               onClick={() => navigate({ name: 'categories' })}
             />
           </ul>

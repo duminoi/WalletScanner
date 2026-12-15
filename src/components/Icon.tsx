@@ -10,10 +10,31 @@ const ICON_SHAPES = {
       <path d="m19 12-7 7-7-7" />
     </>
   ),
+  'arrow-down-left': (
+    <>
+      <path d="M17 7 7 17" />
+      <path d="M17 17H7V7" />
+    </>
+  ),
   'arrow-up': (
     <>
       <path d="m5 12 7-7 7 7" />
       <path d="M12 19V5" />
+    </>
+  ),
+  banknote: (
+    <>
+      <rect width="20" height="12" x="2" y="6" rx="2" />
+      <circle cx="12" cy="12" r="2" />
+      <path d="M6 12h.01M18 12h.01" />
+    </>
+  ),
+  calendar: (
+    <>
+      <path d="M8 2v4" />
+      <path d="M16 2v4" />
+      <rect width="18" height="18" x="3" y="4" rx="2" />
+      <path d="M3 10h18" />
     </>
   ),
   delete: (

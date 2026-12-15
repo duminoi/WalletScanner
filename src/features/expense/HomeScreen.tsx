@@ -9,7 +9,8 @@ import { useToday } from '../../components/useToday'
 import { listPendingExpenses } from '../../lib/db/expenseRepository'
 import type { Expense } from '../../lib/db/types'
 import { formatWeekdayDate, startOfMonth } from '../../lib/format/date'
-import { spentOnly, sumAmount, totalsByCategory } from '../../lib/reports/monthReport'
+import { formatVnd } from '../../lib/format/money'
+import { incomeOnly, netAmount, spentOnly, sumAmount, totalsByCategory } from '../../lib/reports/monthReport'
 import { CategoryShareBar } from '../reports/CategoryShareBar'
 import { ExpenseRow } from './ExpenseRow'
 import { useCategoryMap, useMonthExpenses } from './useExpenseData'
@@ -27,21 +28,43 @@ export function HomeScreen({ navigate }: { navigate: Navigate }) {
   const categoryById = useCategoryMap()
 
   const spentExpenses = spentOnly(expenses ?? [])
+  const totalSpent = sumAmount(spentExpenses)
+  const totalIncome = sumAmount(incomeOnly(expenses ?? []))
+  const monthNet = netAmount(expenses ?? [])
+  const hasActivity = totalSpent > 0 || totalIncome > 0
   // Khoản chờ xác nhận đã có nhóm riêng ở trên, không lặp lại trong "Gần đây".
   const recentExpenses = (expenses ?? []).filter((expense) => expense.status !== 'pending').slice(0, RECENT_LIMIT)
   const hasPending = (pendingExpenses?.length ?? 0) > 0
 
   const openExpense = (expense: Expense) =>
-    expense.status === 'pending' && navigate({ name: 'transfer', expenseId: expense.id })
+    expense.status === 'pending'
+      ? navigate({ name: 'transfer', expenseId: expense.id })
+      : navigate({ name: 'expense-detail', expenseId: expense.id, returnTo: 'home' })
 
   return (
     <div className="min-h-full pb-32">
       <HeroHeader>
         <div className="text-[15px] text-brand-100">{formatWeekdayDate(openedAt)}</div>
-        <h1 className="mt-4 text-[17px] font-semibold">Đã chi tháng {month.getMonth() + 1}</h1>
-        <div className="mt-2 mb-4">
-          <HeroAmount amount={sumAmount(spentExpenses)} />
+        <h1 className="mt-3 text-[17px] font-semibold">Đã chi tháng {month.getMonth() + 1}</h1>
+        <div className="mt-1.5 mb-3">
+          <HeroAmount amount={totalSpent} />
         </div>
+        {hasActivity && (
+          <div className="mb-3 flex items-center gap-3 rounded-control bg-white/10 px-3 py-2.5">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs text-brand-100">Thu vào</div>
+              <div className="truncate text-[15px] font-semibold tabular-nums">+{formatVnd(totalIncome)}</div>
+            </div>
+            <div className="h-7 w-px bg-white/20" />
+            <div className="min-w-0 flex-1">
+              <div className="text-xs text-brand-100">Chênh lệch</div>
+              <div className="truncate text-[15px] font-semibold tabular-nums">
+                {monthNet >= 0 ? '+' : '−'}
+                {formatVnd(Math.abs(monthNet))}
+              </div>
+            </div>
+          </div>
+        )}
         <CategoryShareBar totals={totalsByCategory(spentExpenses)} categoryById={categoryById} />
       </HeroHeader>
 
@@ -107,6 +130,7 @@ export function HomeScreen({ navigate }: { navigate: Navigate }) {
                   key={expense.id}
                   expense={expense}
                   category={categoryById.get(expense.categoryId)}
+                  onClick={() => openExpense(expense)}
                 />
               ))}
             </ul>

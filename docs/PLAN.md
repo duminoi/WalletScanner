@@ -130,6 +130,8 @@ Chi tiêu nhập tay (tiền mặt) dùng chung bảng, chỉ không có `payee`
 - Huỷ giao dịch là xoá hẳn khoản chi (hỏi lại một lần ở màn chuyển khoản). Các khoản `cancelled` từ bản cũ không xoá mà chỉ ẩn khỏi Trang chủ, Lịch sử và Báo cáo.
 - Màn chuyển khoản không có nút "Đã chuyển xong" cho đến khi người dùng rời sang app ngân hàng (`visibilitychange` → `hidden`) rồi quay lại; khi đó hiện câu hỏi "Bạn đã chuyển xong chưa?". Mốc rời app lưu trong khoản chi (`leftForBankAppAt`), nên iOS có tắt app thì mở lại vẫn xác nhận được. Lưu ý: khoá màn hình hoặc chuyển sang app khác cũng tính là đã rời.
 - Cài đặt → App ngân hàng là màn riêng: ô tìm kiếm không dấu, nhóm "Đang dùng" (công tắc bật/tắt, đặt mặc định) và nhóm "Ngân hàng khác". Luôn còn ít nhất một app bật. Màn chuyển khoản cho chọn app trong số app đang bật cho riêng lần chuyển đó.
+- **Chi tiết, chỉnh sửa/xoá giao dịch & Nguồn tiền:** bấm vào giao dịch đã xác nhận (ở Trang chủ, Lịch sử hoặc Lịch trong Báo cáo) mở màn Chi tiết hiển thị số tiền, danh mục, nguồn tiền (`sourceBankAppId`: Tiền mặt hoặc app ngân hàng), thời gian, ghi chú, nội dung CK và người nhận (`PayeeCard`); cho phép chỉnh sửa toàn bộ trường (kể cả ngày/giờ) hoặc xoá (có xác nhận). Quét QR tự ghi nhận app ngân hàng đã dùng.
+- **Thu & Chi đầy đủ:** hỗ trợ khoản Thu (`type: 'income'`) với bộ danh mục Thu mặc định tự bổ sung cho máy nâng cấp từ bản cũ (`ensureIncomeCategories`), quản lý danh mục 2 tab Chi tiêu / Thu nhập, lọc Lịch sử (Tất cả / Chi tiêu / Thu nhập), tóm tắt Thu vào & Chênh lệch ở Trang chủ và Báo cáo (kèm cơ cấu danh mục Chi / Thu).
 
 ## 7. Rủi ro cần thử thực tế trên iPhone sớm (ngay sau giai đoạn 0–2)
 

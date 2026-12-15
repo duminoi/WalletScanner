@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Expense } from '../db/types'
 import { formatShortVnd } from '../format/money'
-import { heatLevel, spentOnly, totalsByCategory, totalsByDay } from './monthReport'
+import { heatLevel, incomeOnly, netAmount, spentOnly, totalsByCategory, totalsByDay } from './monthReport'
 
 function expense(overrides: Partial<Expense>): Expense {
   return {
@@ -15,9 +15,16 @@ function expense(overrides: Partial<Expense>): Expense {
 }
 
 describe('báo cáo tháng', () => {
-  it('chỉ tính khoản đã chi', () => {
-    const expenses = [expense({}), expense({ status: 'pending' }), expense({ status: 'cancelled' })]
+  it('chỉ tính khoản đã chi, không cộng nhầm khoản Thu', () => {
+    const expenses = [
+      expense({}),
+      expense({ type: 'income', amount: 15_000_000, categoryId: 'income-salary' }),
+      expense({ status: 'pending' }),
+      expense({ status: 'cancelled' }),
+    ]
     expect(spentOnly(expenses)).toHaveLength(1)
+    expect(incomeOnly(expenses)).toHaveLength(1)
+    expect(netAmount(expenses)).toBe(14_990_000)
   })
 
   it('cộng theo danh mục, lớn nhất trước, kèm phần trăm', () => {

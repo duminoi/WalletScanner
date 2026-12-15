@@ -14,7 +14,14 @@ import { Overline } from '../../components/Overline'
 import { ScreenHeader } from '../../components/ScreenHeader'
 import { buildAutofillLink, buildOpenAppLink } from '../../lib/banks/bankDeeplink'
 import { bankAppMonogram, findBankApp, findBankByBin, type BankApp } from '../../lib/banks/bankDirectory'
-import { deleteExpense, getExpense, markLeftForBankApp, setExpenseStatus } from '../../lib/db/expenseRepository'
+import { bankShortName } from '../../lib/banks/paymentSource'
+import {
+  deleteExpense,
+  getExpense,
+  markLeftForBankApp,
+  setExpenseSourceBankApp,
+  setExpenseStatus,
+} from '../../lib/db/expenseRepository'
 import { getSettings } from '../../lib/db/settingsRepository'
 import type { Expense } from '../../lib/db/types'
 import { formatVnd } from '../../lib/format/money'
@@ -34,7 +41,7 @@ export function TransferScreen({ expenseId, navigate }: TransferScreenProps) {
   // Chỉ lưu lựa chọn cho lần chuyển này; lần sau vẫn bắt đầu từ app mặc định.
   const [chosenAppId, setChosenAppId] = useState<string>()
   const enabledApps = (settings?.enabledBankAppIds ?? []).map(findBankApp).filter((app) => app !== undefined)
-  const bankApp = findBankApp(chosenAppId ?? settings?.bankAppId ?? '')
+  const bankApp = findBankApp(chosenAppId ?? expense?.sourceBankAppId ?? settings?.bankAppId ?? '')
 
   const [isConfirmingCancel, setIsConfirmingCancel] = useState(false)
 
@@ -48,8 +55,14 @@ export function TransferScreen({ expenseId, navigate }: TransferScreenProps) {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
   }, [expenseId])
 
+  function handleSelectBankApp(appId: string) {
+    setChosenAppId(appId)
+    // Ghi nhận ngay nguồn app vào khoản chi để màn Chi tiết hiển thị đúng app đã chọn.
+    void setExpenseSourceBankApp(expenseId, appId)
+  }
+
   async function finish(outcome: 'confirmed' | 'later' | 'cancelled') {
-    if (outcome === 'confirmed') await setExpenseStatus(expenseId, 'confirmed')
+    if (outcome === 'confirmed') await setExpenseStatus(expenseId, 'confirmed', bankApp?.appId)
     // Giao dịch huỷ thì không còn giá trị để xem lại: xoá hẳn thay vì giữ dòng "Đã huỷ" trong danh sách.
     if (outcome === 'cancelled') await deleteExpense(expenseId)
     navigate({ name: 'home' })
@@ -75,7 +88,7 @@ export function TransferScreen({ expenseId, navigate }: TransferScreenProps) {
         {expense.payee && <PayeeCard payee={expense.payee} />}
 
         {enabledApps.length > 1 && (
-          <BankAppChooser apps={enabledApps} selectedAppId={bankApp.appId} onSelect={setChosenAppId} />
+          <BankAppChooser apps={enabledApps} selectedAppId={bankApp.appId} onSelect={handleSelectBankApp} />
         )}
 
         {bankApp.autofill ? (
@@ -185,11 +198,6 @@ function BankAppChooser({ apps, selectedAppId, onSelect }: BankAppChooserProps) 
   )
 }
 
-/** Tên ngắn để vừa ô chọn, ví dụ "Techcombank" thay cho "Techcombank Mobile". */
-function bankShortName(app: BankApp): string {
-  return (app.bankBin && findBankByBin(app.bankBin)?.shortName) || app.appName
-}
-
 /** App ngân hàng nhận được số tiền qua deeplink: một chạm là xong. */
 function AutofillCard({ expense, bankApp }: { expense: Expense; bankApp: BankApp }) {
   const bank = expense.payee ? findBankByBin(expense.payee.bankBin) : undefined
@@ -222,7 +230,7 @@ function AutofillCard({ expense, bankApp }: { expense: Expense; bankApp: BankApp
       </div>
       <a href={link} target="_blank" rel="noopener" className={primaryButton}>
         <Icon name="external-link" />
-        <span className="truncate">Mở {bankApp.appName} (điền sẵn số tiền)</span>
+        <span className="truncate">Mở {bankApp.appName}</span>
       </a>
     </div>
   )

@@ -1,3 +1,4 @@
+import { ensureIncomeCategories } from './categoryRepository'
 import { db, type SettingRow } from './db'
 import type { Category, Expense } from './types'
 
@@ -43,6 +44,8 @@ export async function importBackup(file: File): Promise<number> {
     if (backup.categories) await db.categories.bulkPut(backup.categories)
     if (backup.settings) await db.settings.bulkPut(backup.settings)
   })
+  // File sao lưu từ bản cũ chưa có danh mục Thu: bổ sung để người dùng vẫn ghi khoản thu được.
+  await ensureIncomeCategories()
   return backup.expenses.length
 }
 

@@ -1,25 +1,48 @@
 import { db } from './db'
 import type { Expense, ExpenseStatus } from './types'
 
-export type NewExpense = Omit<Expense, 'id' | 'createdAt' | 'confirmedAt'>
+export type NewExpense = Omit<Expense, 'id' | 'createdAt' | 'confirmedAt'> & {
+  /** Cho phép truyền thời gian khi người dùng ghi bù giao dịch của ngày/giờ trước. */
+  createdAt?: number
+}
+
+export type ExpenseUpdate = Pick<
+  Expense,
+  'type' | 'amount' | 'categoryId' | 'note' | 'transferContent' | 'createdAt' | 'sourceBankAppId'
+>
 
 export async function addExpense(input: NewExpense): Promise<Expense> {
   const now = Date.now()
   const expense: Expense = {
     ...input,
+    type: input.type ?? 'expense',
     id: crypto.randomUUID(),
-    createdAt: now,
+    createdAt: input.createdAt ?? now,
     confirmedAt: input.status === 'confirmed' ? now : undefined,
   }
   await db.expenses.add(expense)
   return expense
 }
 
-export async function setExpenseStatus(id: string, status: ExpenseStatus): Promise<void> {
-  await db.expenses.update(id, {
+export async function updateExpense(id: string, patch: ExpenseUpdate): Promise<void> {
+  await db.expenses.update(id, patch)
+}
+
+export async function setExpenseSourceBankApp(id: string, sourceBankAppId: string): Promise<void> {
+  await db.expenses.update(id, { sourceBankAppId })
+}
+
+export async function setExpenseStatus(
+  id: string,
+  status: ExpenseStatus,
+  sourceBankAppId?: string,
+): Promise<void> {
+  const patch: Partial<Expense> = {
     status,
     confirmedAt: status === 'confirmed' ? Date.now() : undefined,
-  })
+  }
+  if (sourceBankAppId !== undefined) patch.sourceBankAppId = sourceBankAppId
+  await db.expenses.update(id, patch)
 }
 
 /** Chỉ ghi lần rời app đầu tiên; các lần rời sau không đổi mốc. */

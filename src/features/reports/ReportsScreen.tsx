@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
+import type { Navigate } from '../../app/routes'
 import { card } from '../../components/buttonStyles'
 import { HeroAmount, HeroHeader } from '../../components/HeroHeader'
 import { MonthSwitcher } from '../../components/MonthSwitcher'
 import { useToday } from '../../components/useToday'
-import type { Category, Expense } from '../../lib/db/types'
+import type { Category, Expense, TransactionType } from '../../lib/db/types'
 import { addMonths, dayKey, formatWeekdayDate, startOfMonth } from '../../lib/format/date'
 import { formatVnd } from '../../lib/format/money'
-import { spentOnly, sumAmount, totalsByCategory, totalsByDay } from '../../lib/reports/monthReport'
+import { incomeOnly, netAmount, spentOnly, sumAmount, totalsByCategory, totalsByDay } from '../../lib/reports/monthReport'
 import { ExpenseRow } from '../expense/ExpenseRow'
 import { useCategoryMap, useMonthExpenses } from '../expense/useExpenseData'
 import { CategoryTotalsList } from './CategoryTotalsList'
@@ -16,17 +17,26 @@ type ReportView = 'overview' | 'calendar'
 
 const VIEW_LABELS: Record<ReportView, string> = { overview: 'Tổng quan', calendar: 'Lịch' }
 
-export function ReportsScreen() {
+export function ReportsScreen({ navigate }: { navigate: Navigate }) {
   const [view, setView] = useState<ReportView>('overview')
+  const [categoryType, setCategoryType] = useState<TransactionType>('expense')
   const [month, setMonth] = useState(() => startOfMonth(new Date()))
   const [selectedDay, setSelectedDay] = useState<number | undefined>(() => new Date().getDate())
 
   const categoryById = useCategoryMap()
-  const spentExpenses = spentOnly(useMonthExpenses(month) ?? [])
+  const monthItems = useMonthExpenses(month) ?? []
+  const spentExpenses = spentOnly(monthItems)
+  const incomes = incomeOnly(monthItems)
+  const confirmedItems = monthItems.filter((item) => item.status === 'confirmed')
+
   // useMemo giữ cùng tham chiếu Date, nếu không useLiveQuery sẽ truy vấn lại ở mỗi lần render.
   const previousMonth = useMemo(() => addMonths(month, -1), [month])
   const previousSpent = spentOnly(useMonthExpenses(previousMonth) ?? [])
-  const totals = totalsByCategory(spentExpenses)
+  const totals = totalsByCategory(categoryType === 'income' ? incomes : spentExpenses)
+
+  const totalSpent = sumAmount(spentExpenses)
+  const totalIncome = sumAmount(incomes)
+  const monthNet = netAmount(monthItems)
 
   function changeMonth(nextMonth: Date) {
     setMonth(nextMonth)
@@ -59,14 +69,14 @@ export function ReportsScreen() {
         </div>
         <h1 className="mt-4 text-[17px] font-semibold">Đã chi tháng {month.getMonth() + 1}</h1>
         <div className="mt-2">
-          <HeroAmount amount={sumAmount(spentExpenses)} />
+          <HeroAmount amount={totalSpent} />
         </div>
         <p className="mt-2 text-[13px] text-brand-100">
-          {compareWithPreviousMonth(sumAmount(spentExpenses), sumAmount(previousSpent))}
+          {compareWithPreviousMonth(totalSpent, sumAmount(previousSpent))}
         </p>
       </HeroHeader>
 
-      <main className="space-y-5 px-4 pt-5">
+      <main className="space-y-4 px-4 pt-4">
         {view === 'calendar' ? (
           <>
             <SpendingCalendar
@@ -78,20 +88,90 @@ export function ReportsScreen() {
             {selectedDay !== undefined && (
               <SelectedDayExpenses
                 date={new Date(month.getFullYear(), month.getMonth(), selectedDay)}
-                spentExpenses={spentExpenses}
+                items={confirmedItems}
                 categoryById={categoryById}
+                onOpen={(expense) => navigate({ name: 'expense-detail', expenseId: expense.id, returnTo: 'reports' })}
               />
             )}
           </>
         ) : (
-          <MonthStats month={month} spentExpenses={spentExpenses} />
+          <>
+            <IncomeVsExpenseCard totalIncome={totalIncome} totalSpent={totalSpent} net={monthNet} />
+            <MonthStats month={month} spentExpenses={spentExpenses} />
+          </>
         )}
 
         <section className="space-y-2">
-          <h2 className="px-1 text-[13px] font-semibold text-slate-500">Chi theo danh mục</h2>
-          <CategoryTotalsList totals={totals} categoryById={categoryById} />
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-[13px] font-semibold text-slate-500">Theo danh mục</h2>
+            <div role="tablist" aria-label="Loại danh mục" className="flex gap-0.5 rounded-full bg-slate-100 p-0.5">
+              {(
+                [
+                  { value: 'expense', label: 'Chi' },
+                  { value: 'income', label: 'Thu' },
+                ] as const
+              ).map((option) => {
+                const active = categoryType === option.value
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setCategoryType(option.value)}
+                    className={`rounded-full px-3 py-1 text-xs ${
+                      active ? 'bg-white font-semibold text-slate-900' : 'font-medium text-slate-500'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          <CategoryTotalsList
+            totals={totals}
+            categoryById={categoryById}
+            emptyText={categoryType === 'income' ? 'Chưa có khoản thu nào.' : 'Chưa có khoản chi nào.'}
+          />
         </section>
       </main>
+    </div>
+  )
+}
+
+function IncomeVsExpenseCard({
+  totalIncome,
+  totalSpent,
+  net,
+}: {
+  totalIncome: number
+  totalSpent: number
+  net: number
+}) {
+  const combined = totalIncome + totalSpent
+  const incomePct = combined > 0 ? Math.round((totalIncome / combined) * 100) : 0
+  const spentPct = combined > 0 ? 100 - incomePct : 0
+
+  return (
+    <div className={`space-y-2.5 p-3.5 ${card}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <div className="text-xs text-slate-500">Tổng thu</div>
+          <div className="mt-0.5 text-[15px] font-bold text-brand-700 tabular-nums">+{formatVnd(totalIncome)}</div>
+        </div>
+        <div className="text-right">
+          <div className="text-xs text-slate-500">Chênh lệch</div>
+          <div className="mt-0.5 text-[15px] font-bold text-slate-900 tabular-nums">
+            {net >= 0 ? '+' : '−'}
+            {formatVnd(Math.abs(net))}
+          </div>
+        </div>
+      </div>
+      <div className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-slate-100">
+        {incomePct > 0 && <div className="h-full bg-brand-600" style={{ width: `${incomePct}%` }} />}
+        {spentPct > 0 && <div className="h-full bg-slate-400" style={{ width: `${spentPct}%` }} />}
+      </div>
     </div>
   )
 }
@@ -146,23 +226,29 @@ function MonthStats({ month, spentExpenses }: MonthStatsProps) {
 
 interface SelectedDayExpensesProps {
   date: Date
-  spentExpenses: Expense[]
+  items: Expense[]
   categoryById: Map<string, Category>
+  onOpen: (expense: Expense) => void
 }
 
-function SelectedDayExpenses({ date, spentExpenses, categoryById }: SelectedDayExpensesProps) {
+function SelectedDayExpenses({ date, items, categoryById, onOpen }: SelectedDayExpensesProps) {
   const key = dayKey(date.getTime())
-  const dayExpenses = spentExpenses.filter((expense) => dayKey(expense.createdAt) === key)
+  const dayItems = items.filter((expense) => dayKey(expense.createdAt) === key)
 
   return (
     <section className="space-y-2">
       <h2 className="px-1 text-[15px] font-semibold text-slate-700">{formatWeekdayDate(date.getTime())}</h2>
-      {dayExpenses.length === 0 ? (
-        <p className={`px-4 py-4 text-[15px] text-slate-600 ${card}`}>Không có khoản chi nào trong ngày này.</p>
+      {dayItems.length === 0 ? (
+        <p className={`px-4 py-4 text-[15px] text-slate-600 ${card}`}>Không có giao dịch nào trong ngày này.</p>
       ) : (
         <ul className={`divide-y divide-slate-100 overflow-hidden ${card}`}>
-          {dayExpenses.map((expense) => (
-            <ExpenseRow key={expense.id} expense={expense} category={categoryById.get(expense.categoryId)} />
+          {dayItems.map((expense) => (
+            <ExpenseRow
+              key={expense.id}
+              expense={expense}
+              category={categoryById.get(expense.categoryId)}
+              onClick={() => onOpen(expense)}
+            />
           ))}
         </ul>
       )}

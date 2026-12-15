@@ -17,8 +17,9 @@ import {
   CATEGORY_COLOR_CHOICES,
   CATEGORY_ICON_CHOICES,
   FALLBACK_CATEGORY_ID,
+  FALLBACK_INCOME_CATEGORY_ID,
 } from '../../lib/db/defaultCategories'
-import type { Category } from '../../lib/db/types'
+import { getTransactionType, type Category, type TransactionType } from '../../lib/db/types'
 import { categoryTint } from '../expense/categoryTint'
 
 interface CategoryEditorSheetProps {
@@ -26,44 +27,61 @@ interface CategoryEditorSheetProps {
   onClose: () => void
   /** Không truyền = tạo danh mục mới. */
   category?: Category
+  /** Loại danh mục khi tạo mới (mặc định 'expense'). */
+  type?: TransactionType
   onSaved?: (category: Category) => void
 }
 
-export function CategoryEditorSheet({ open, onClose, category, onSaved }: CategoryEditorSheetProps) {
+export function CategoryEditorSheet({ open, onClose, category, type = 'expense', onSaved }: CategoryEditorSheetProps) {
+  const effectiveType = category ? getTransactionType(category) : type
   return (
     <BottomSheet open={open} onClose={onClose} title={category ? 'Sửa danh mục' : 'Thêm danh mục'}>
       {/* key để mỗi lần mở là một form mới, không giữ lại chữ đã gõ của lần trước. */}
-      {open && <CategoryForm key={category?.id ?? 'new'} category={category} onClose={onClose} onSaved={onSaved} />}
+      {open && (
+        <CategoryForm
+          key={`${category?.id ?? 'new'}-${effectiveType}`}
+          category={category}
+          type={effectiveType}
+          onClose={onClose}
+          onSaved={onSaved}
+        />
+      )}
     </BottomSheet>
   )
 }
 
-function CategoryForm({ category, onClose, onSaved }: Omit<CategoryEditorSheetProps, 'open'>) {
-  const categories = useLiveQuery(listCategories, [])
+function CategoryForm({
+  category,
+  type = 'expense',
+  onClose,
+  onSaved,
+}: Omit<CategoryEditorSheetProps, 'open'>) {
+  const categories = useLiveQuery(() => listCategories(type), [type])
   const [name, setName] = useState(category?.name ?? '')
-  const [icon, setIcon] = useState(category?.icon ?? CATEGORY_ICON_CHOICES[0])
+  const [icon, setIcon] = useState(category?.icon ?? (type === 'income' ? '💼' : CATEGORY_ICON_CHOICES[0]))
   const [color, setColor] = useState(category?.color ?? CATEGORY_COLOR_CHOICES[0])
   const [error, setError] = useState<string>()
   const [deleteImpact, setDeleteImpact] = useState<number>()
 
-  const canDelete = category !== undefined && category.id !== FALLBACK_CATEGORY_ID
-  const preview: Category = { id: 'preview', name, icon, color, order: 0 }
+  const isFallback = category?.id === FALLBACK_CATEGORY_ID || category?.id === FALLBACK_INCOME_CATEGORY_ID
+  const canDelete = category !== undefined && !isFallback
+  const preview: Category = { id: 'preview', type, name, icon, color, order: 0 }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     // Sự kiện React vẫn nổi qua portal: không chặn thì form nhập chi tiêu bên ngoài cũng bị submit.
     event.stopPropagation()
-    const validationError = validateCategoryName(name, categories ?? [], category?.id)
+    const validationError = validateCategoryName(name, categories ?? [], category?.id, type)
     if (validationError) {
       setError(validationError)
       return
     }
-    const input = { name, icon, color }
     if (category) {
+      const input = { name, icon, color }
       await updateCategory(category.id, input)
       onSaved?.({ ...category, ...input })
     } else {
-      onSaved?.(await addCategory(input))
+      onSaved?.(await addCategory({ name, icon, color, type }))
     }
     onClose()
   }
@@ -97,7 +115,7 @@ function CategoryForm({ category, onClose, onSaved }: Omit<CategoryEditorSheetPr
               setError(undefined)
             }}
             maxLength={MAX_CATEGORY_NAME_LENGTH}
-            placeholder="Ví dụ: Cà phê"
+            placeholder={type === 'income' ? 'Ví dụ: Tiền thưởng' : 'Ví dụ: Cà phê'}
             className="w-full rounded-control border border-slate-200 bg-white px-4 py-3 text-base outline-none placeholder:text-slate-400 focus:border-brand-600"
           />
         </label>
@@ -169,8 +187,8 @@ function CategoryForm({ category, onClose, onSaved }: Omit<CategoryEditorSheetPr
         <div className="space-y-2 pt-1">
           <Alert>
             {deleteImpact > 0
-              ? `${deleteImpact} khoản chi của danh mục này sẽ chuyển sang “Khác”.`
-              : 'Danh mục chưa có khoản chi nào.'}
+              ? `${deleteImpact} giao dịch của danh mục này sẽ chuyển sang “${type === 'income' ? 'Thu khác' : 'Khác'}”.`
+              : 'Danh mục chưa có giao dịch nào.'}
           </Alert>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className={secondaryButton} onClick={() => setDeleteImpact(undefined)}>

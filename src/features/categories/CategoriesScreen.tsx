@@ -5,7 +5,7 @@ import { card, primaryButton } from '../../components/buttonStyles'
 import { Icon } from '../../components/Icon'
 import { ScreenHeader } from '../../components/ScreenHeader'
 import { listCategories, moveCategory } from '../../lib/db/categoryRepository'
-import type { Category } from '../../lib/db/types'
+import { getTransactionType, type Category, type TransactionType } from '../../lib/db/types'
 import { categoryTint } from '../expense/categoryTint'
 import { CategoryEditorSheet } from './CategoryEditorSheet'
 
@@ -13,19 +13,51 @@ import { CategoryEditorSheet } from './CategoryEditorSheet'
 type EditorState = { mode: 'edit'; category: Category } | { mode: 'create' } | undefined
 
 export function CategoriesScreen({ navigate }: { navigate: Navigate }) {
-  const categories = useLiveQuery(listCategories, [])
+  const allCategories = useLiveQuery(() => listCategories(), [])
+  const [activeType, setActiveType] = useState<TransactionType>('expense')
   const [editor, setEditor] = useState<EditorState>()
+
+  const expenseCategories = allCategories?.filter((category) => getTransactionType(category) === 'expense') ?? []
+  const incomeCategories = allCategories?.filter((category) => getTransactionType(category) === 'income') ?? []
+  const categories = activeType === 'income' ? incomeCategories : expenseCategories
 
   return (
     <div className="flex min-h-full flex-col">
-      <ScreenHeader title="Danh mục chi tiêu" onBack={() => navigate({ name: 'settings' })} />
+      <ScreenHeader title="Danh mục" onBack={() => navigate({ name: 'settings' })} />
 
-      <main className="flex-1 space-y-2 px-4 pt-1 pb-4">
+      <main className="flex-1 space-y-2.5 px-4 pt-1 pb-4">
+        <div role="tablist" aria-label="Nhóm danh mục" className="flex gap-1 rounded-full bg-slate-100 p-1">
+          {(
+            [
+              { value: 'expense', label: `Chi tiêu (${expenseCategories.length})` },
+              { value: 'income', label: `Thu nhập (${incomeCategories.length})` },
+            ] as const
+          ).map((option) => {
+            const selected = activeType === option.value
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveType(option.value)}
+                className={`h-9 flex-1 rounded-full text-[14px] ${
+                  selected
+                    ? 'border border-slate-200 bg-white font-semibold text-slate-900'
+                    : 'font-medium text-slate-600'
+                }`}
+              >
+                {option.label}
+              </button>
+            )
+          })}
+        </div>
+
         <p className="px-1 text-[13px] text-slate-500">
           Bấm vào danh mục để sửa tên, biểu tượng, màu. Dùng mũi tên để đổi thứ tự hiện ở màn nhập.
         </p>
         <ul className={`divide-y divide-slate-100 overflow-hidden ${card}`}>
-          {categories?.map((category, index) => (
+          {categories.map((category, index) => (
             <li key={category.id} className="flex items-center gap-1 pr-1.5">
               <button
                 type="button"
@@ -72,6 +104,7 @@ export function CategoriesScreen({ navigate }: { navigate: Navigate }) {
 
       <CategoryEditorSheet
         open={editor !== undefined}
+        type={activeType}
         category={editor?.mode === 'edit' ? editor.category : undefined}
         onClose={() => setEditor(undefined)}
       />

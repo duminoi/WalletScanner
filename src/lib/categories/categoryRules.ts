@@ -1,4 +1,4 @@
-import type { Category } from '../db/types'
+import { getTransactionType, type Category, type TransactionType } from '../db/types'
 import { normalizeSearchText } from '../format/searchText'
 
 /** Tên dài hơn sẽ bị cắt trong ô danh mục 4 cột ở màn nhập chi tiêu. */
@@ -9,6 +9,7 @@ export function validateCategoryName(
   name: string,
   categories: Category[],
   editingId?: string,
+  type?: TransactionType,
 ): string | undefined {
   const trimmed = name.trim()
   if (!trimmed) return 'Hãy nhập tên danh mục.'
@@ -16,9 +17,10 @@ export function validateCategoryName(
     return `Tên danh mục tối đa ${MAX_CATEGORY_NAME_LENGTH} ký tự.`
   }
 
-  // So khớp không dấu để tránh hai danh mục "Cà phê" và "Ca phe" trông như trùng nhau.
+  // So khớp không dấu trong cùng nhóm Thu/Chi để tránh hai danh mục trùng tên nhau.
   const key = normalizeSearchText(trimmed)
-  const duplicate = categories.some(
+  const scoped = type ? categories.filter((category) => getTransactionType(category) === type) : categories
+  const duplicate = scoped.some(
     (category) => category.id !== editingId && normalizeSearchText(category.name) === key,
   )
   return duplicate ? 'Đã có danh mục trùng tên.' : undefined

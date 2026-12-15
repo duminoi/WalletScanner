@@ -7,12 +7,17 @@ import { categoryTint } from '../expense/categoryTint'
 interface CategoryTotalsListProps {
   totals: CategoryTotal[]
   categoryById: Map<string, Category>
+  emptyText?: string
 }
 
-/** Bảng chi theo danh mục: mỗi dòng có số tiền, phần trăm và thanh dài theo tỉ lệ. */
-export function CategoryTotalsList({ totals, categoryById }: CategoryTotalsListProps) {
+/** Bảng tổng theo danh mục: mỗi dòng có số tiền, phần trăm và thanh dài theo tỉ lệ. */
+export function CategoryTotalsList({
+  totals,
+  categoryById,
+  emptyText = 'Chưa có khoản chi nào.',
+}: CategoryTotalsListProps) {
   if (totals.length === 0) {
-    return <p className={`px-4 py-5 text-[15px] text-slate-500 ${card}`}>Chưa có khoản chi nào.</p>
+    return <p className={`px-4 py-5 text-[15px] text-slate-500 ${card}`}>{emptyText}</p>
   }
 
   return (

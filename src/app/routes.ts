@@ -18,6 +18,8 @@ export type Route =
   | { name: 'reports' }
   | { name: 'scan' }
   | { name: 'expense-form'; draft: ExpenseDraft }
+  | { name: 'expense-detail'; expenseId: string; returnTo: TabRouteName }
+  | { name: 'expense-edit'; expenseId: string; returnTo: TabRouteName }
   | { name: 'transfer'; expenseId: string }
   | { name: 'settings' }
   | { name: 'bank-apps' }

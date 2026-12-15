@@ -55,6 +55,7 @@ Dùng lại các thành phần này trước khi viết mới; nếu thiếu th�
 | Chuyển tháng | `MonthSwitcher` |
 | Thanh menu dưới | `src/app/TabBar.tsx`; màn có thanh menu chừa `pb-32` |
 | Dòng chi tiêu, nhóm theo ngày | `ExpenseRow`, `ExpenseDayGroups` |
+| Chọn nguồn tiền / nơi nhận | `PaymentSourcePicker` (`features/expense/PaymentSourcePicker.tsx`) |
 | Đọc dữ liệu trong component | `useCategoryMap`, `useMonthExpenses` (`features/expense/useExpenseData.ts`) |
 | Số liệu báo cáo | `src/lib/reports/monthReport.ts` |
 | Ngày hôm nay trong lúc render | `useToday()`, không gọi `Date.now()`/`new Date()` trực tiếp khi render |
@@ -99,7 +100,9 @@ Bản build có service worker: sau mỗi lần build lại, cần gỡ service 
 ## 7. Ràng buộc nghiệp vụ dễ quên
 
 - **Techcombank (và các app có `autofill: false`) không nhận số tiền qua link.** Cách chính là chia sẻ ảnh VietQR đã gắn số tiền qua bảng chia sẻ của iOS. Cách dự phòng là lưu ảnh rồi quét trong app. Mở app bằng URL scheme riêng (`iosScheme`, ví dụ `tcb://`), không đi qua `dl.vietqr.io`, và không dùng `target="_blank"` cho link scheme.
-- Chỉ khoản `confirmed` mới tính vào tổng chi và báo cáo. `pending` là đã mở app ngân hàng nhưng chưa xác nhận; huỷ giao dịch là xoá hẳn khoản chi (có hỏi lại trước); `cancelled` chỉ còn ở dữ liệu cũ và bị ẩn khỏi danh sách, báo cáo.
+- Chỉ khoản `confirmed` mới tính vào tổng và báo cáo: `spentOnly` lọc khoản chi (`type !== 'income'`), `incomeOnly` lọc khoản thu (`type === 'income'`). `pending` là đã mở app ngân hàng nhưng chưa xác nhận; huỷ giao dịch là xoá hẳn khoản chi (có hỏi lại trước); `cancelled` chỉ còn ở dữ liệu cũ và bị ẩn khỏi danh sách, báo cáo.
+- Nguồn tiền (`sourceBankAppId`): `undefined` (không có `payee`) là Tiền mặt; chuỗi là `appId` trong `bankApps.json`. Quét QR lưu nguồn theo app mặc định và cập nhật khi đổi app ở màn Chuyển khoản. Khoản chuyển khoản cũ chưa có `sourceBankAppId` hiện nhãn "Chuyển khoản".
+- Danh mục tách hai nhóm `expense` và `income` (dữ liệu cũ mặc định `expense`). `ensureIncomeCategories()` tự bổ sung danh mục Thu mặc định trên máy nâng cấp từ bản cũ hoặc sau khi nhập sao lưu cũ. Không xoá được `other` và `income-other`.
 - Nút "Đã chuyển xong" chỉ hiện sau khi người dùng đã rời app (trang bị ẩn) ở màn chuyển khoản; mốc này lưu ở `leftForBankAppAt`. Web app không biết được giao dịch trong app ngân hàng có thành công hay không.
 - Nội dung chuyển khoản không dấu, tối đa 50 ký tự (`normalizeTransferContent`).
 - Danh sách ngân hàng và app trong `src/data/*.json` là bản chụp từ API của VietQR. Cập nhật bằng cách tải lại API, không sửa tay từng dòng.

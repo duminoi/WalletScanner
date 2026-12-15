@@ -3,7 +3,9 @@ import { initialRouteFromUrl, isTabRoute, type Route } from './app/routes'
 import { TabBar } from './app/TabBar'
 import { useAppUpdate } from './app/useAppUpdate'
 import { requestPersistentStorage } from './lib/db/backup'
-import { ExpenseFormScreen } from './features/expense/ExpenseFormScreen'
+import { ensureIncomeCategories } from './lib/db/categoryRepository'
+import { ExpenseDetailScreen } from './features/expense/ExpenseDetailScreen'
+import { ExpenseEditScreen, ExpenseFormScreen } from './features/expense/ExpenseFormScreen'
 import { HistoryScreen } from './features/expense/HistoryScreen'
 import { HomeScreen } from './features/expense/HomeScreen'
 import { ReportsScreen } from './features/reports/ReportsScreen'
@@ -20,6 +22,7 @@ export default function App() {
     // Bỏ "?action=scan" khỏi thanh địa chỉ để tải lại trang không mở lại camera.
     if (window.location.search) window.history.replaceState(null, '', window.location.pathname)
     void requestPersistentStorage()
+    void ensureIncomeCategories()
   }, [])
 
   // Đổi màn thì về đầu trang, tránh mở màn mới ở giữa chừng do vị trí cuộn của màn trước.
@@ -49,11 +52,15 @@ function CurrentScreen({ route, navigate }: { route: Route; navigate: (route: Ro
     case 'history':
       return <HistoryScreen navigate={navigate} />
     case 'reports':
-      return <ReportsScreen />
+      return <ReportsScreen navigate={navigate} />
     case 'scan':
       return <ScanScreen navigate={navigate} />
     case 'expense-form':
       return <ExpenseFormScreen draft={route.draft} navigate={navigate} />
+    case 'expense-detail':
+      return <ExpenseDetailScreen expenseId={route.expenseId} returnTo={route.returnTo} navigate={navigate} />
+    case 'expense-edit':
+      return <ExpenseEditScreen expenseId={route.expenseId} returnTo={route.returnTo} navigate={navigate} />
     case 'transfer':
       return <TransferScreen expenseId={route.expenseId} navigate={navigate} />
     case 'settings':
