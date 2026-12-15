@@ -102,14 +102,15 @@ function AutofillSteps({ expense, bankApp }: { expense: Expense; bankApp: BankAp
 }
 
 /**
- * App ngân hàng không nhận số tiền qua deeplink (ví dụ Techcombank): lưu ảnh mã QR
- * đã gắn số tiền, rồi trong app ngân hàng chọn "Quét QR" → ảnh từ thư viện.
+ * App ngân hàng không nhận số tiền qua deeplink (ví dụ Techcombank). Cách chính: chia sẻ
+ * ảnh mã QR đã gắn số tiền sang app ngân hàng qua bảng chia sẻ iOS. Đã thử với Techcombank:
+ * app nhận ảnh, nhận diện mã và mở màn "Chuyển tiền", ảnh không bị lưu vào thư viện Ảnh.
+ * Cách dự phòng cho app không có trong bảng chia sẻ: lưu ảnh rồi quét từ thư viện.
  */
 function QrImageSteps({ expense, bankApp }: { expense: Expense; bankApp: BankApp }) {
   const payload = useMemo(() => buildExpensePaymentQr(expense), [expense])
   const [qrFile, setQrFile] = useState<File>()
   const [qrPreviewUrl, setQrPreviewUrl] = useState<string>()
-  const [savedImage, setSavedImage] = useState(false)
 
   // Dựng ảnh trước: iOS chỉ mở bảng chia sẻ nếu navigator.share được gọi ngay trong lúc bấm nút.
   useEffect(() => {
@@ -125,55 +126,64 @@ function QrImageSteps({ expense, bankApp }: { expense: Expense; bankApp: BankApp
     }
   }, [payload, expense])
 
-  async function saveQrImage() {
+  const canShareFile = qrFile !== undefined && navigator.canShare?.({ files: [qrFile] }) === true
+
+  async function shareQrImage() {
     if (!qrFile) return
-    if (navigator.canShare?.({ files: [qrFile] })) {
-      try {
-        await navigator.share({ files: [qrFile] })
-        setSavedImage(true)
-      } catch {
-        // Người dùng đóng bảng chia sẻ: không phải lỗi.
-      }
-      return
+    try {
+      await navigator.share({ files: [qrFile] })
+    } catch {
+      // Người dùng đóng bảng chia sẻ: không phải lỗi.
     }
-    // Trình duyệt máy tính không chia sẻ được file: tải ảnh về.
+  }
+
+  // Trình duyệt máy tính không chia sẻ được file: tải ảnh về.
+  function downloadQrImage() {
+    if (!qrFile || !qrPreviewUrl) return
     const link = document.createElement('a')
-    link.href = qrPreviewUrl!
+    link.href = qrPreviewUrl
     link.download = qrFile.name
     link.click()
-    setSavedImage(true)
   }
 
   return (
     <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-      <p className="text-sm text-slate-700">
-        {bankApp.appName} chưa hỗ trợ điền sẵn số tiền qua link. Dùng mã QR dưới đây (đã gắn sẵn số
-        tiền) để app ngân hàng hiện đúng thông tin:
-      </p>
-
-      {qrPreviewUrl && (
-        <img src={qrPreviewUrl} alt="Mã VietQR có sẵn số tiền" className="mx-auto w-56" />
+      {canShareFile ? (
+        <>
+          <button type="button" className={primaryButton} onClick={shareQrImage}>
+            Chuyển bằng {bankApp.appName}
+          </button>
+          <p className="text-sm text-slate-600">
+            Trong bảng chia sẻ chọn <b>{bankApp.appName}</b> → <b>Chuyển tiền</b>. App ngân hàng sẽ
+            hiện sẵn người nhận, số tiền và nội dung. Ảnh không bị lưu vào máy.
+          </p>
+        </>
+      ) : (
+        <button type="button" className={primaryButton} onClick={downloadQrImage} disabled={!qrFile}>
+          Tải ảnh mã QR
+        </button>
       )}
 
-      <ol className="space-y-3">
-        <li>
-          <button type="button" className={primaryButton} onClick={saveQrImage} disabled={!qrFile}>
-            1. Lưu ảnh QR {savedImage && '✓'}
-          </button>
-          <span className="mt-1 block text-xs text-slate-500">
-            Trong bảng chia sẻ, chọn “Lưu hình ảnh”.
-          </span>
-        </li>
-        <li>
-          <a href={buildOpenAppLink(bankApp)} target="_blank" rel="noopener" className={secondaryButton}>
-            2. Mở {bankApp.appName}
-          </a>
-        </li>
-        <li className="text-sm text-slate-700">
-          3. Trong app ngân hàng chọn <b>Quét QR</b> → biểu tượng <b>ảnh/thư viện</b> → chọn ảnh vừa
-          lưu.
-        </li>
-      </ol>
+      <details className="text-sm text-slate-700">
+        <summary className="cursor-pointer text-slate-500">
+          Không thấy {bankApp.appName} trong bảng chia sẻ?
+        </summary>
+        <div className="mt-3 space-y-3">
+          {qrPreviewUrl && (
+            <img src={qrPreviewUrl} alt="Mã VietQR có sẵn số tiền" className="mx-auto w-48" />
+          )}
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>Bấm nút ở trên rồi chọn <b>Lưu hình ảnh</b>.</li>
+            <li>
+              {/* Không dùng target="_blank": với URL scheme như tcb://, iOS mở thẳng app ngân hàng. */}
+              <a href={buildOpenAppLink(bankApp)} className="font-semibold text-brand-700 underline">
+                Mở {bankApp.appName}
+              </a>
+              , chọn <b>Quét QR</b> → biểu tượng <b>ảnh/thư viện</b> → chọn ảnh vừa lưu.
+            </li>
+          </ol>
+        </div>
+      </details>
     </div>
   )
 }

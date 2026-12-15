@@ -3,198 +3,231 @@
   "appId": "icb",
   "appName": "VietinBank iPay",
   "bankBin": "970415",
-  "autofill": true
+  "autofill": true,
+  "iosScheme": "vietinbankipay://"
  },
  {
   "appId": "bidv",
   "appName": "BIDV SmartBanking",
   "bankBin": "970418",
-  "autofill": true
+  "autofill": true,
+  "iosScheme": "bidv.smartbanking.partner://"
  },
  {
   "appId": "acb",
   "appName": "ACB ONE",
   "bankBin": "970416",
-  "autofill": true
+  "autofill": true,
+  "iosScheme": "acbone://"
  },
  {
   "appId": "ocb",
   "appName": "OCB OMNI",
   "bankBin": "970448",
-  "autofill": true
+  "autofill": true,
+  "iosScheme": "newomni-app://"
  },
  {
   "appId": "mb",
   "appName": "MB Bank",
   "bankBin": "970422",
-  "autofill": true
+  "autofill": true,
+  "iosScheme": "mbbank://"
  },
  {
   "appId": "vcb",
   "appName": "VCB Digibank",
   "bankBin": "970436",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "vietcombankmobile://"
  },
  {
   "appId": "tcb",
   "appName": "Techcombank Mobile",
   "bankBin": "970407",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "tcb://"
  },
  {
   "appId": "vpb",
   "appName": "VPBank NEO",
   "bankBin": "970432",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "vpbankneo://"
  },
  {
   "appId": "vib-2",
   "appName": "MyVIB",
   "bankBin": "970441",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "myvib2://"
  },
  {
   "appId": "shb",
   "appName": "SHB SAHA",
   "bankBin": "970443",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "shbmobile://"
  },
  {
   "appId": "lpb",
   "appName": "LPBank",
   "bankBin": null,
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "lv24h://"
  },
  {
   "appId": "seab",
   "appName": "SeAMobile",
   "bankBin": "970440",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "seamobile://"
  },
  {
   "appId": "scb",
   "appName": "SCB Mobile Banking",
   "bankBin": "970429",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "scbmobilebanking://"
  },
  {
   "appId": "cake",
   "appName": "CAKE - Digital Banking",
   "bankBin": "546034",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "cake.vn://"
  },
  {
   "appId": "hdb",
   "appName": "HDBank",
   "bankBin": "970437",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "hdbankmobile://"
  },
  {
   "appId": "vba",
   "appName": "Agribank Plus",
   "bankBin": "970405",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "agribankmobile://"
  },
  {
   "appId": "tpb",
   "appName": "TPBank Mobile",
   "bankBin": "970423",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "hydro://"
  },
  {
   "appId": "timo",
   "appName": "Timo Digital Bank by BVBank",
   "bankBin": "970454",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "plus://"
  },
  {
   "appId": "shbvn",
   "appName": "Shinhan SOL Vietnam",
   "bankBin": "970424",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "shinhanglbvnbank://"
  },
  {
   "appId": "abb",
   "appName": "ABBank",
   "bankBin": "970425",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "vn.abbank.retail://"
  },
  {
   "appId": "pvcb",
   "appName": "PVConnect",
   "bankBin": "970412",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "pvcombankapp://"
  },
  {
   "appId": "eib",
   "appName": "Eximbank EDigi",
   "bankBin": "970431",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "eximbankmobile://"
  },
  {
   "appId": "wvn",
   "appName": "Woori WON Vietnam",
   "bankBin": "970457",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "wvbs://"
  },
  {
   "appId": "cimb",
   "appName": "OCTO by CIMB Vietnam",
   "bankBin": "422589",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "cimb://"
  },
  {
   "appId": "ncb",
   "appName": "NCB iziMobile",
   "bankBin": "970419",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "ncbizimobile://"
  },
  {
   "appId": "mbv",
   "appName": "MBV Bank",
   "bankBin": "970414",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "mbv://"
  },
  {
   "appId": "sgicb",
   "appName": "SAIGONBANK Smart Banking",
   "bankBin": "970400",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "saigonbankmobilebanking://"
  },
  {
   "appId": "bvb",
   "appName": "BAOVIET Smart",
   "bankBin": "970438",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "baovietmobile://"
  },
  {
   "appId": "acb-biz",
   "appName": "ACB ONE Biz",
   "bankBin": "970416",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "abaapp://"
  },
  {
   "appId": "klb",
   "appName": "KienlongBank Plus",
   "bankBin": "970452",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "kienlongbankmobilebanking://"
  },
  {
   "appId": "pbvn",
   "appName": "PB engage VN",
   "bankBin": "970439",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "publicbankmobile://"
  },
  {
   "appId": "coopbank",
   "appName": "Co-opBank Mobile Banking",
   "bankBin": "970446",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "coopbankmobile://"
  },
  {
   "appId": "vab",
   "appName": "Vietbank Digital Plus",
   "bankBin": "970427",
-  "autofill": false
+  "autofill": false,
+  "iosScheme": "vabmobilebanking://"
  }
 ]

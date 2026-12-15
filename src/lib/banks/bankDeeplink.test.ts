@@ -6,7 +6,7 @@ describe('bankDeeplink', () => {
   it('Techcombank chỉ mở app, không hỗ trợ điền sẵn (theo dữ liệu VietQR)', () => {
     const techcombank = findBankApp('tcb')!
     expect(techcombank.autofill).toBe(false)
-    expect(buildOpenAppLink(techcombank)).toBe('https://dl.vietqr.io/pay?app=tcb')
+    expect(buildOpenAppLink(techcombank)).toBe('tcb://')
   })
 
   it('dựng link điền sẵn đúng đặc tả: "+" cho khoảng trắng, giữ "@" và url trả về', () => {

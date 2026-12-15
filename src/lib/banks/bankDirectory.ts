@@ -22,6 +22,12 @@ export interface BankApp {
   bankBin: string | null
   /** true = deeplink điền sẵn số TK, số tiền, nội dung; false = chỉ mở được app. */
   autofill: boolean
+  /**
+   * URL scheme riêng của app trên iOS, ví dụ "tcb://". Lấy từ trường `fallback` của trang
+   * dl.vietqr.io/pay?app=<appId>. Gọi thẳng scheme thì iOS mở app ngay, còn đi qua
+   * dl.vietqr.io thì PWA chỉ mở trang web trung gian.
+   */
+  iosScheme: string | null
 }
 
 export const banks: Bank[] = banksData

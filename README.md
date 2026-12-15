@@ -37,7 +37,8 @@ npm run dev
 ## Chuyển khoản với app ngân hàng
 
 - App có cờ **điền sẵn** (VietinBank, BIDV, ACB, OCB, MB): bấm một nút là mở app ngân hàng với đủ số TK, số tiền, nội dung, qua deeplink `dl.vietqr.io`.
-- App **không điền sẵn** (Techcombank, Vietcombank, VPBank…): WalletScanner tạo ảnh mã VietQR đã gắn số tiền → **Lưu ảnh QR** → **Mở app ngân hàng** → *Quét QR* → chọn ảnh từ thư viện.
+- App **không điền sẵn** (Techcombank, Vietcombank, VPBank…): WalletScanner tạo ảnh mã VietQR đã gắn số tiền → **Chuyển bằng <app>** → trong bảng chia sẻ chọn app ngân hàng → *Chuyển tiền*. Ảnh không bị lưu vào máy (đã thử với Techcombank).
+- Nếu app ngân hàng không có trong bảng chia sẻ: lưu ảnh → mở app (gọi thẳng URL scheme, ví dụ `tcb://`) → *Quét QR* → chọn ảnh từ thư viện.
 
 Danh sách ngân hàng và app nằm trong `src/data/*.json`, chụp từ API công khai của VietQR (`api.vietqr.io/v2/banks`, `/v2/ios-app-deeplinks`). Khi ngân hàng thay đổi hỗ trợ deeplink, tải lại API và cập nhật hai file này.
 

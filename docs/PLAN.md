@@ -28,6 +28,12 @@ Vì vậy với Techcombank, app dùng luồng **"QR có sẵn số tiền"**:
 
 Ngân hàng có `autofill = 1` thì mở thẳng bằng deeplink kèm tham số. Ngân hàng mặc định chọn trong Cài đặt.
 
+**Thử thực tế 15/12/2026 trên iPhone:** nút mở Techcombank qua `dl.vietqr.io/pay?app=tcb` chỉ hiện trang web trung gian, không tự nhảy sang app.
+Trang đó thực chất gọi URL scheme riêng của app (`tcb://`), nên nút "Mở app" giờ gọi thẳng scheme. Scheme của 33 app lấy từ trường `fallback` của các trang dl.vietqr.io, lưu ở `src/data/bankApps.json` (`iosScheme`).
+`tcb://` chỉ mở màn hình đầu của app. Chưa có cách công khai nào mở thẳng màn chuyển khoản Techcombank với thông tin điền sẵn.
+
+**Luồng chính cho Techcombank (thử thực tế 15/12/2026):** nút **"Chuyển bằng Techcombank"** mở bảng chia sẻ iOS với ảnh QR có số tiền → chọn Techcombank → app báo "Đã nhận diện được mã QR" → **Chuyển tiền**. Ảnh không bị lưu vào thư viện Ảnh. Cách lưu ảnh rồi quét từ thư viện giữ lại làm dự phòng cho app không có trong bảng chia sẻ.
+
 ## 2. Bộ công nghệ đề xuất
 
 | Phần | Dùng | Ghi chú |

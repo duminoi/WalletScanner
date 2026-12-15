@@ -18,8 +18,13 @@ export interface TransferDetails {
   accountName?: string
 }
 
+/**
+ * Link chỉ mở app ngân hàng (không điền thông tin). Ưu tiên URL scheme riêng của app:
+ * thử thực tế trên iPhone, link dl.vietqr.io mở từ PWA chỉ hiện trang web trung gian
+ * chứ không tự nhảy sang app.
+ */
 export function buildOpenAppLink(app: BankApp): string {
-  return `${VIETQR_DEEPLINK_BASE}?app=${encodeURIComponent(app.appId)}`
+  return app.iosScheme ?? `${VIETQR_DEEPLINK_BASE}?app=${encodeURIComponent(app.appId)}`
 }
 
 /**
