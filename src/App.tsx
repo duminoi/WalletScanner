@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { initialRouteFromUrl, isTabRoute, type Route } from './app/routes'
 import { TabBar } from './app/TabBar'
+import { useAppUpdate } from './app/useAppUpdate'
 import { requestPersistentStorage } from './lib/db/backup'
 import { ExpenseFormScreen } from './features/expense/ExpenseFormScreen'
 import { HistoryScreen } from './features/expense/HistoryScreen'
@@ -23,6 +24,13 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [route])
+
+  // Có bản mới thì tải lại, nhưng chỉ khi đang ở màn có thanh menu (không có ô đang nhập dở).
+  // Đang ở màn quét, nhập hoặc chuyển khoản thì chờ tới khi người dùng quay về các màn đó.
+  const updateReady = useAppUpdate()
+  useEffect(() => {
+    if (updateReady && isTabRoute(route)) window.location.reload()
+  }, [updateReady, route])
 
   return (
     <>

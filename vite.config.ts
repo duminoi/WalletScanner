@@ -11,7 +11,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      // Có bản mới thì service worker tự cập nhật ở lần mở sau, không cần hỏi người dùng.
+      // Bản mới được cài ngầm rồi kích hoạt ngay; thời điểm tải lại trang do src/app/useAppUpdate.ts quyết định.
       registerType: 'autoUpdate',
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {

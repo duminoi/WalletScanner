@@ -28,6 +28,16 @@ npm run dev
 3. Vercel tự nhận ra Vite: Build Command `npm run build`, Output Directory `dist`. Không cần biến môi trường.
 4. Bấm **Deploy**. Từ đó, mỗi lần push lên nhánh chính Vercel tự deploy lại.
 
+## Cập nhật bản mới trên iPhone
+
+Sau khi Vercel deploy xong, app trên iPhone tự lấy bản mới khi bạn mở lại nó (chuyển từ app khác về, hoặc bấm icon trên màn hình chính):
+
+1. App tải bản mới ngầm trong vài giây.
+2. Nếu đang ở Trang chủ, Lịch sử, Báo cáo hoặc Cài đặt, app tự tải lại sang bản mới.
+3. Nếu đang quét mã, nhập chi tiêu hoặc chuyển khoản, app chờ tới khi bạn quay về các màn trên để không mất dữ liệu đang nhập.
+
+Cơ chế nằm ở `src/app/useAppUpdate.ts`. Cần vì iOS giữ PWA trong bộ nhớ, mở lại từ màn hình chính không tải lại trang nên không tự kiểm tra bản mới.
+
 ## Cài lên iPhone
 
 1. Mở link Vercel bằng **Safari** → nút **Chia sẻ** → **Thêm vào MH chính**.
