@@ -1,7 +1,7 @@
 /**
  * pending   = đã lưu và mở app ngân hàng, chưa xác nhận chuyển xong.
  * confirmed = đã chi (chuyển khoản xong hoặc trả tiền mặt).
- * cancelled = không chuyển nữa; giữ lại để biết, không tính vào tổng chi.
+ * cancelled = chỉ còn ở dữ liệu cũ: bản hiện tại huỷ là xoá hẳn khoản chi; danh sách và báo cáo bỏ qua khoản này.
  */
 export type ExpenseStatus = 'pending' | 'confirmed' | 'cancelled'
 
@@ -25,6 +25,11 @@ export interface Expense {
   qrRaw?: string
   createdAt: number
   confirmedAt?: number
+  /**
+   * Lần đầu rời WalletScanner (sang app ngân hàng) khi đang ở màn chuyển khoản của khoản này.
+   * Chưa có mốc này thì chưa cho bấm "Đã chuyển xong", vì người dùng chưa thể chuyển xong.
+   */
+  leftForBankAppAt?: number
 }
 
 export interface Category {

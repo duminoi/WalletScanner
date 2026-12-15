@@ -127,6 +127,8 @@ Chi tiêu nhập tay (tiền mặt) dùng chung bảng, chỉ không có `payee`
 **Bổ sung (15/12/2026):**
 - Màn nhập dùng bàn phím số riêng của app (phím `000`, xoá lùi) kèm hàng gợi ý: gõ `5` thì gợi ý 5k, 50k, 500k, 5tr; chưa gõ gì thì gợi ý 20k–200k. Bàn phím mở sẵn khi chưa có số tiền, đóng khi chạm vào ô ghi chú.
 - Danh mục do người dùng cấu hình: thêm (cả ngay trong màn nhập), sửa tên/biểu tượng/màu, đổi thứ tự, xoá. Xoá danh mục thì các khoản chi của nó chuyển sang "Khác"; "Khác" không xoá được.
+- Huỷ giao dịch là xoá hẳn khoản chi (hỏi lại một lần ở màn chuyển khoản). Các khoản `cancelled` từ bản cũ không xoá mà chỉ ẩn khỏi Trang chủ, Lịch sử và Báo cáo.
+- Màn chuyển khoản không có nút "Đã chuyển xong" cho đến khi người dùng rời sang app ngân hàng (`visibilitychange` → `hidden`) rồi quay lại; khi đó hiện câu hỏi "Bạn đã chuyển xong chưa?". Mốc rời app lưu trong khoản chi (`leftForBankAppAt`), nên iOS có tắt app thì mở lại vẫn xác nhận được. Lưu ý: khoá màn hình hoặc chuyển sang app khác cũng tính là đã rời.
 - Cài đặt → App ngân hàng là màn riêng: ô tìm kiếm không dấu, nhóm "Đang dùng" (công tắc bật/tắt, đặt mặc định) và nhóm "Ngân hàng khác". Luôn còn ít nhất một app bật. Màn chuyển khoản cho chọn app trong số app đang bật cho riêng lần chuyển đó.
 
 ## 7. Rủi ro cần thử thực tế trên iPhone sớm (ngay sau giai đoạn 0–2)

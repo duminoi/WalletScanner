@@ -34,7 +34,7 @@ Tinh thần: một cuốn sổ tay bỏ túi, bình tĩnh và đáng tin.
 - **Card**: nền trắng, viền 1px `slate-200`, dùng hằng `card` trong `buttonStyles.ts`. Không dùng đổ bóng cho card; đổ bóng chỉ dành cho thanh menu nổi.
 - **Bo góc**: `rounded-control` (12) cho ô nhập và nút, `rounded-card` (16) cho card, `rounded-hero` (20) cho thẻ tổng.
 - **Số tiền**: chữ đậm, `tabular-nums`, định dạng bằng các hàm trong `lib/format/money.ts`, không tự ghép chuỗi. Số tiền chính của màn phải là thứ người dùng nhìn thấy đầu tiên.
-- **Trạng thái** luôn có cả màu, chữ và icon, không chỉ dựa vào màu: chờ xác nhận màu amber kèm nhãn "Chờ xác nhận"; đã huỷ màu slate-400, gạch ngang.
+- **Trạng thái** luôn có cả màu, chữ và icon, không chỉ dựa vào màu: chờ xác nhận màu amber kèm nhãn "Chờ xác nhận". Khoản đã huỷ bị xoá nên không có trạng thái hiển thị.
 - **Dùng một tay**: thao tác chính nằm ở nửa dưới màn hình, vùng chạm ≥ 44px, nút chính cao 52px.
 - **Ô nhập** cỡ chữ ≥ 16px, vì Safari trên iPhone tự phóng to trang khi chạm vào ô nhập có chữ nhỏ hơn.
 - **Icon** đi kèm chữ. Nút chỉ có icon phải có `aria-label`.
@@ -99,7 +99,8 @@ Bản build có service worker: sau mỗi lần build lại, cần gỡ service 
 ## 7. Ràng buộc nghiệp vụ dễ quên
 
 - **Techcombank (và các app có `autofill: false`) không nhận số tiền qua link.** Cách chính là chia sẻ ảnh VietQR đã gắn số tiền qua bảng chia sẻ của iOS. Cách dự phòng là lưu ảnh rồi quét trong app. Mở app bằng URL scheme riêng (`iosScheme`, ví dụ `tcb://`), không đi qua `dl.vietqr.io`, và không dùng `target="_blank"` cho link scheme.
-- Chỉ khoản `confirmed` mới tính vào tổng chi và báo cáo. `pending` là đã mở app ngân hàng nhưng chưa xác nhận; `cancelled` được giữ lại để xem nhưng không tính.
+- Chỉ khoản `confirmed` mới tính vào tổng chi và báo cáo. `pending` là đã mở app ngân hàng nhưng chưa xác nhận; huỷ giao dịch là xoá hẳn khoản chi (có hỏi lại trước); `cancelled` chỉ còn ở dữ liệu cũ và bị ẩn khỏi danh sách, báo cáo.
+- Nút "Đã chuyển xong" chỉ hiện sau khi người dùng đã rời app (trang bị ẩn) ở màn chuyển khoản; mốc này lưu ở `leftForBankAppAt`. Web app không biết được giao dịch trong app ngân hàng có thành công hay không.
 - Nội dung chuyển khoản không dấu, tối đa 50 ký tự (`normalizeTransferContent`).
 - Danh sách ngân hàng và app trong `src/data/*.json` là bản chụp từ API của VietQR. Cập nhật bằng cách tải lại API, không sửa tay từng dòng.
 - Những gì chỉ kiểm chứng được trên iPhone thật (camera, bảng chia sẻ, URL scheme, vùng an toàn) phải ghi rõ là "chưa thử trên máy thật" khi báo cáo.

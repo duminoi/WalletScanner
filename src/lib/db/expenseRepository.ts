@@ -22,6 +22,15 @@ export async function setExpenseStatus(id: string, status: ExpenseStatus): Promi
   })
 }
 
+/** Chỉ ghi lần rời app đầu tiên; các lần rời sau không đổi mốc. */
+export async function markLeftForBankApp(id: string): Promise<void> {
+  await db.expenses
+    .where('id')
+    .equals(id)
+    .filter((expense) => expense.leftForBankAppAt === undefined)
+    .modify({ leftForBankAppAt: Date.now() })
+}
+
 export async function deleteExpense(id: string): Promise<void> {
   await db.expenses.delete(id)
 }
@@ -30,9 +39,18 @@ export function getExpense(id: string): Promise<Expense | undefined> {
   return db.expenses.get(id)
 }
 
-/** Giao dịch trong khoảng [from, to), mới nhất trước. */
+/**
+ * Giao dịch trong khoảng [from, to), mới nhất trước.
+ * Bỏ qua khoản `cancelled`: bản hiện tại xoá hẳn khi huỷ, nhưng dữ liệu cũ hoặc file sao lưu
+ * cũ vẫn có thể còn các khoản này và người dùng không muốn thấy chúng nữa.
+ */
 export function listExpensesBetween(from: number, to: number): Promise<Expense[]> {
-  return db.expenses.where('createdAt').between(from, to, true, false).reverse().toArray()
+  return db.expenses
+    .where('createdAt')
+    .between(from, to, true, false)
+    .reverse()
+    .filter((expense) => expense.status !== 'cancelled')
+    .toArray()
 }
 
 export function listPendingExpenses(): Promise<Expense[]> {

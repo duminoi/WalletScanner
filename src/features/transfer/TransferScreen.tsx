@@ -14,9 +14,9 @@ import { Overline } from '../../components/Overline'
 import { ScreenHeader } from '../../components/ScreenHeader'
 import { buildAutofillLink, buildOpenAppLink } from '../../lib/banks/bankDeeplink'
 import { bankAppMonogram, findBankApp, findBankByBin, type BankApp } from '../../lib/banks/bankDirectory'
-import { getExpense, setExpenseStatus } from '../../lib/db/expenseRepository'
+import { deleteExpense, getExpense, markLeftForBankApp, setExpenseStatus } from '../../lib/db/expenseRepository'
 import { getSettings } from '../../lib/db/settingsRepository'
-import type { Expense, ExpenseStatus } from '../../lib/db/types'
+import type { Expense } from '../../lib/db/types'
 import { formatVnd } from '../../lib/format/money'
 import { PayeeCard } from '../expense/PayeeCard'
 import { CopyButton } from './CopyButton'
@@ -36,8 +36,22 @@ export function TransferScreen({ expenseId, navigate }: TransferScreenProps) {
   const enabledApps = (settings?.enabledBankAppIds ?? []).map(findBankApp).filter((app) => app !== undefined)
   const bankApp = findBankApp(chosenAppId ?? settings?.bankAppId ?? '')
 
-  async function finish(status: ExpenseStatus | 'later') {
-    if (status !== 'later') await setExpenseStatus(expenseId, status)
+  const [isConfirmingCancel, setIsConfirmingCancel] = useState(false)
+
+  // Trang web không biết app ngân hàng chuyển tiền thành công hay chưa; điều duy nhất đo được
+  // là người dùng đã rời WalletScanner (trang bị ẩn). Có mốc này mới hiện nút "Đã chuyển xong".
+  useEffect(() => {
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'hidden') void markLeftForBankApp(expenseId)
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }, [expenseId])
+
+  async function finish(outcome: 'confirmed' | 'later' | 'cancelled') {
+    if (outcome === 'confirmed') await setExpenseStatus(expenseId, 'confirmed')
+    // Giao dịch huỷ thì không còn giá trị để xem lại: xoá hẳn thay vì giữ dòng "Đã huỷ" trong danh sách.
+    if (outcome === 'cancelled') await deleteExpense(expenseId)
     navigate({ name: 'home' })
   }
 
@@ -77,22 +91,59 @@ export function TransferScreen({ expenseId, navigate }: TransferScreenProps) {
       </div>
 
       <div className="safe-bottom sticky bottom-0 space-y-2 border-t border-slate-200 bg-white px-4 pt-3 pb-4">
-        <button type="button" className={primaryButton} onClick={() => finish('confirmed')}>
-          <Icon name="circle-check" />
-          Đã chuyển xong
-        </button>
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" className={`${secondaryButton} px-2`} onClick={() => finish('later')}>
-            <Icon name="clock" />
-            Để sau
-          </button>
-          <button type="button" className={`${dangerTextButton} px-2`} onClick={() => finish('cancelled')}>
-            <Icon name="x" />
-            Huỷ giao dịch
-          </button>
-        </div>
+        {isConfirmingCancel ? (
+          <CancelConfirmation onKeep={() => setIsConfirmingCancel(false)} onCancel={() => finish('cancelled')} />
+        ) : (
+          <>
+            {expense.leftForBankAppAt === undefined ? (
+              <p className="flex items-start gap-2 px-1 text-[13px] leading-snug text-slate-500">
+                <Icon name="info" className="mt-0.5 size-3.5 shrink-0" />
+                Chuyển tiền trong app ngân hàng, rồi quay lại đây để xác nhận.
+              </p>
+            ) : (
+              <>
+                <p className="px-1 text-center text-[15px] font-semibold text-slate-900">Bạn đã chuyển xong chưa?</p>
+                <button type="button" className={primaryButton} onClick={() => finish('confirmed')}>
+                  <Icon name="circle-check" />
+                  Đã chuyển xong
+                </button>
+              </>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" className={`${secondaryButton} px-2`} onClick={() => finish('later')}>
+                <Icon name="clock" />
+                Để sau
+              </button>
+              <button type="button" className={`${dangerTextButton} px-2`} onClick={() => setIsConfirmingCancel(true)}>
+                <Icon name="x" />
+                Huỷ giao dịch
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </div>
+  )
+}
+
+/** Hỏi lại trước khi huỷ, vì huỷ là xoá hẳn khoản chi và không khôi phục được. */
+function CancelConfirmation({ onKeep, onCancel }: { onKeep: () => void; onCancel: () => void }) {
+  return (
+    <>
+      <p className="flex items-start gap-2 px-1 text-[15px] text-slate-700">
+        <Icon name="triangle-alert" className="mt-0.5 size-4.5 shrink-0 text-red-600" />
+        Huỷ giao dịch sẽ xoá khoản chi này khỏi app. Bạn chắc chứ?
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" className={`${secondaryButton} px-2`} onClick={onKeep}>
+          Không huỷ
+        </button>
+        <button type="button" className={`${secondaryButton} border-red-200 px-2 text-red-600`} onClick={onCancel}>
+          <Icon name="trash-2" />
+          Huỷ và xoá
+        </button>
+      </div>
+    </>
   )
 }
 
