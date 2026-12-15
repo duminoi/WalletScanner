@@ -2,6 +2,8 @@ import QrScanner from 'qr-scanner'
 import { useEffect, useEffectEvent, useRef, useState, type ChangeEvent } from 'react'
 import type { Navigate } from '../../app/routes'
 import { secondaryButton } from '../../components/buttonStyles'
+import { Alert } from '../../components/Alert'
+import { Icon } from '../../components/Icon'
 import { ScreenHeader } from '../../components/ScreenHeader'
 import { parseVietQr, type ParseFailureReason } from '../../lib/vietqr/parseVietQr'
 
@@ -62,7 +64,7 @@ export function ScanScreen({ navigate }: ScanScreenProps) {
         if (accepted) scanner.stop()
         else lastRejectedText = data
       },
-      { preferredCamera: 'environment', highlightScanRegion: true, maxScansPerSecond: 8 },
+      { preferredCamera: 'environment', maxScansPerSecond: 8 },
     )
 
     scanner.start().catch(() => {
@@ -87,27 +89,34 @@ export function ScanScreen({ navigate }: ScanScreenProps) {
   }
 
   return (
-    <div className="flex min-h-full flex-col bg-black">
-      <ScreenHeader title="Quét mã VietQR" onBack={() => navigate({ name: 'home' })} />
-
+    <div className="flex h-full flex-col bg-black">
       <div className="relative flex-1 overflow-hidden">
         {/* playsInline + muted là bắt buộc để iOS phát video camera ngay trong trang. */}
-        <video ref={videoRef} className="h-full w-full object-cover" playsInline muted />
-        {cameraError && (
-          <p className="absolute inset-x-4 top-4 rounded-xl bg-white p-4 text-sm text-slate-800">
-            {cameraError}
-          </p>
+        <video ref={videoRef} className="absolute inset-0 h-full w-full object-cover" playsInline muted />
+
+        <div className="absolute inset-x-0 top-0">
+          <ScreenHeader title="Quét mã VietQR" variant="overlay" onBack={() => navigate({ name: 'home' })} />
+        </div>
+
+        {cameraError ? (
+          <div className="absolute inset-x-4 top-24">
+            <Alert>{cameraError}</Alert>
+          </div>
+        ) : (
+          <ScanFrame hasError={Boolean(errorMessage)} />
         )}
       </div>
 
-      <div className="safe-bottom space-y-3 bg-white p-4">
-        {errorMessage && (
-          <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-            {errorMessage}
-          </p>
+      <div className="safe-bottom -mt-5 space-y-3 rounded-t-3xl bg-white px-4 pt-2 pb-4">
+        <div className="mx-auto h-1 w-9 rounded-full bg-slate-300" aria-hidden="true" />
+        {errorMessage ? (
+          <Alert>{errorMessage}</Alert>
+        ) : (
+          <p className="text-center text-[13px] text-slate-500">Hoặc chọn cách khác</p>
         )}
         <label className={secondaryButton}>
-          🖼️ Chọn ảnh mã QR
+          <Icon name="image" />
+          Chọn ảnh mã QR
           <input type="file" accept="image/*" className="hidden" onChange={handleImagePicked} />
         </label>
         <button
@@ -115,9 +124,35 @@ export function ScanScreen({ navigate }: ScanScreenProps) {
           className={secondaryButton}
           onClick={() => navigate({ name: 'expense-form', draft: {} })}
         >
-          ✍️ Nhập tay (tiền mặt)
+          <Icon name="pencil-line" />
+          Nhập tay (tiền mặt)
         </button>
       </div>
+    </div>
+  )
+}
+
+/**
+ * Khung ngắm vẽ bằng CSS (tắt khung mặc định của qr-scanner). Thư viện vẫn quét vùng giữa
+ * khung hình, nên khung này chỉ để hướng dẫn người dùng đặt mã vào giữa.
+ * Có lỗi thì góc khung chuyển màu vàng để báo cần quét lại.
+ */
+function ScanFrame({ hasError }: { hasError: boolean }) {
+  const cornerColor = hasError ? 'border-amber-400' : 'border-white'
+  const corner = `absolute size-9 ${cornerColor}`
+
+  return (
+    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-5 pb-4">
+      <div className="relative size-60" aria-hidden="true">
+        <span className={`${corner} top-0 left-0 rounded-tl-2xl border-t-4 border-l-4`} />
+        <span className={`${corner} top-0 right-0 rounded-tr-2xl border-t-4 border-r-4`} />
+        <span className={`${corner} bottom-0 left-0 rounded-bl-2xl border-b-4 border-l-4`} />
+        <span className={`${corner} right-0 bottom-0 rounded-br-2xl border-r-4 border-b-4`} />
+      </div>
+      <p className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-[13px] font-medium text-white">
+        <Icon name="qr-code" className="size-4" />
+        Đưa mã VietQR vào khung
+      </p>
     </div>
   )
 }

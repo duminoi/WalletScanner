@@ -14,12 +14,22 @@ export interface ExpenseDraft {
  */
 export type Route =
   | { name: 'home' }
+  | { name: 'history' }
+  | { name: 'reports' }
   | { name: 'scan' }
   | { name: 'expense-form'; draft: ExpenseDraft }
   | { name: 'transfer'; expenseId: string }
   | { name: 'settings' }
 
 export type Navigate = (route: Route) => void
+
+/** Các màn có thanh menu dưới. Màn quét, nhập và chuyển khoản dùng toàn màn hình để tập trung. */
+export const TAB_ROUTE_NAMES = ['home', 'history', 'reports', 'settings'] as const
+export type TabRouteName = (typeof TAB_ROUTE_NAMES)[number]
+
+export function isTabRoute(route: Route): route is Extract<Route, { name: TabRouteName }> {
+  return (TAB_ROUTE_NAMES as readonly string[]).includes(route.name)
+}
 
 /** Phím tắt iOS mở "/?action=scan" để vào thẳng màn quét. */
 export function initialRouteFromUrl(url: URL): Route {

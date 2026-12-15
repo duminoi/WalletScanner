@@ -47,10 +47,12 @@ Danh sách ngân hàng và app nằm trong `src/data/*.json`, chụp từ API c�
 ```
 src/
   app/routes.ts          điều hướng giữa các màn hình (state, không dùng router)
-  components/            thành phần dùng chung (header, kiểu nút)
+  app/TabBar.tsx         thanh menu dưới (Trang chủ, Lịch sử, Quét QR, Báo cáo, Cài đặt)
+  components/            thành phần dùng chung (header, nút, icon, chuyển tháng)
   features/
     scan/                quét QR bằng camera hoặc từ ảnh
-    expense/             màn chính, form nhập, dòng giao dịch
+    expense/             trang chủ, lịch sử, form nhập, dòng giao dịch
+    reports/             báo cáo tháng: tổng quan, lịch chi tiêu, chi theo danh mục
     transfer/            mở app ngân hàng, ảnh QR có số tiền, chốt giao dịch
     settings/            chọn app ngân hàng, sao lưu
   lib/
@@ -58,5 +60,6 @@ src/
     banks/               danh bạ ngân hàng, dựng deeplink
     db/                  Dexie (IndexedDB), repository, sao lưu
     format/              định dạng tiền, ngày
+    reports/             tính số liệu báo cáo, có unit test
   data/                  dữ liệu ngân hàng chụp từ VietQR
 ```

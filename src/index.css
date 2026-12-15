@@ -1,12 +1,23 @@
 @import "tailwindcss";
 
-/* Token màu của app: đổi tông chủ đạo chỉ cần sửa ở đây. */
+/*
+ * Token của app, khớp với bảng Design System trong docs/design/mock_design.pen.
+ * Đổi tông chủ đạo chỉ cần sửa ở đây.
+ */
 @theme {
   --color-brand-50: #f0fdfa;
   --color-brand-100: #ccfbf1;
   --color-brand-600: #0d9488;
   --color-brand-700: #0f766e;
   --color-brand-800: #115e59;
+
+  /* Nền giấy ngà cho cả app; card dùng trắng (bg-white) để nổi lên trên nền. */
+  --color-paper: #faf8f4;
+
+  /* 12 = ô nhập, nút; 16 = card; 20 = thẻ tổng tháng. */
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-hero: 20px;
 }
 
 html,
@@ -17,8 +28,9 @@ body,
 
 body {
   margin: 0;
-  background: var(--color-slate-50);
+  background: var(--color-paper);
   color: var(--color-slate-900);
+  /* Trên iPhone là SF Pro; bản thiết kế dùng Inter làm bản thay thế. */
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }

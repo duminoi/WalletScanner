@@ -44,7 +44,7 @@ Trang đó thực chất gọi URL scheme riêng của app (`tcb://`), nên nút
 | Quét QR | `qr-scanner` (Nimiq) | Chạy ổn trên Safari iOS, hỗ trợ cả quét từ ảnh |
 | Đọc VietQR | Tự viết parser EMVCo TLV + kiểm CRC16 | ~100 dòng, không cần thư viện |
 | Lưu trữ | Dexie.js (IndexedDB) | Truy vấn theo tháng, danh mục |
-| Biểu đồ | Recharts | Thống kê theo danh mục/tháng |
+| Biểu đồ | CSS thuần (thanh tỉ lệ, lịch nhiệt) | Thống kê theo danh mục/tháng; không cần thư viện biểu đồ |
 | Test | Vitest | Bắt buộc cho parser VietQR và phần tính toán |
 | Tạo ảnh QR | `qrcode` | Sinh ảnh VietQR có số tiền cho luồng Techcombank |
 | Hosting | GitHub (mã nguồn) + Vercel (tự deploy khi push) | Vercel có sẵn HTTPS — bắt buộc để Safari cho dùng camera |
@@ -119,7 +119,7 @@ Chi tiêu nhập tay (tiền mặt) dùng chung bảng, chỉ không có `payee`
 
 **MVP dùng được hằng ngày = giai đoạn 0–4.** 5–7 làm tiếp sau khi dùng thử vài ngày.
 
-**Trạng thái (14/12/2026):** xong giai đoạn 0–4, giai đoạn 6 (xuất/nhập JSON; chưa có CSV) và 7. Còn giai đoạn 5 (biểu đồ thống kê): màn chính hiện mới có tổng chi theo tháng. Chưa thử trên iPhone thật.
+**Trạng thái (15/12/2026):** xong giai đoạn 0–5 và 7, giai đoạn 6 mới có xuất/nhập JSON (chưa có CSV). Giai đoạn 5: màn Báo cáo có Tổng quan (số khoản, trung bình/ngày, ngày chi nhiều nhất, chi theo danh mục, so với tháng trước) và Lịch (tô đậm nhạt theo số tiền mỗi ngày). App có thanh menu dưới: Trang chủ, Lịch sử, Quét QR, Báo cáo, Cài đặt. Chưa thử trên iPhone thật.
 
 ## 7. Rủi ro cần thử thực tế trên iPhone sớm (ngay sau giai đoạn 0–2)
 

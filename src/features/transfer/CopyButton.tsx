@@ -1,20 +1,19 @@
-import { useState } from 'react'
-import { secondaryButton } from '../../components/buttonStyles'
-
-const COPIED_FEEDBACK_MS = 1500
+import { compactSecondaryButton } from '../../components/buttonStyles'
+import { Icon } from '../../components/Icon'
+import { useCopyToClipboard } from '../../components/useCopyToClipboard'
 
 export function CopyButton({ label, value }: { label: string; value: string }) {
-  const [copied, setCopied] = useState(false)
-
-  async function copy() {
-    await navigator.clipboard.writeText(value)
-    setCopied(true)
-    setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS)
-  }
+  const { copied, copy } = useCopyToClipboard()
 
   return (
-    <button type="button" className={secondaryButton} onClick={copy} disabled={!value}>
-      {copied ? 'Đã copy ✓' : label}
+    <button
+      type="button"
+      className={`${compactSecondaryButton} ${copied ? 'border-brand-600 bg-brand-50 text-brand-800' : ''}`}
+      onClick={() => copy(value)}
+      disabled={!value}
+    >
+      <Icon name={copied ? 'check' : 'copy'} className={`size-4 ${copied ? 'text-brand-700' : 'text-slate-700'}`} />
+      {copied ? 'Đã copy' : label}
     </button>
   )
 }

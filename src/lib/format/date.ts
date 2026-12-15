@@ -19,7 +19,17 @@ export function formatDayHeading(timestamp: number): string {
 
   if (isSameDay(date, today)) return 'Hôm nay'
   if (isSameDay(date, yesterday)) return 'Hôm qua'
-  return date.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit' })
+  return formatWeekdayDate(timestamp)
+}
+
+/** "Thứ Hai, 14/12" — chữ cái đầu viết hoa để dùng làm tiêu đề. */
+export function formatWeekdayDate(timestamp: number): string {
+  const text = new Date(timestamp).toLocaleDateString('vi-VN', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'numeric',
+  })
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 export function formatTime(timestamp: number): string {
